@@ -86,6 +86,15 @@ test('если места нет совсем, подсказка не пока�
   assert.equal(place, null);
 });
 
+test('пока чат открывается, подсказки-стрелки не показываются', () => {
+  const f = fixture();
+  // ready: false — чат ещё поднимается, на экране скелетон «Открываю чат…».
+  f.update({ ready: false });
+  assert.equal(f.visible('Здесь опиши задачу'), false);
+  f.update({ ready: true });
+  assert(f.visible('Здесь опиши задачу'), 'как только чат готов, подсказка возвращается');
+});
+
 test('project hint changes two seconds after the first character, then tracks the real request', () => {
   const f = fixture(); f.update({ page: 'create' });
   const input = new f.Node('input'), submit = new f.Node('button');
@@ -143,7 +152,7 @@ test('hints can be positioned without moving transitions; integration hides both
   assert(server.includes("'/onboarding.js':['web/onboarding.js','text/javascript']"));
 });
 
-test('project submission starts immediately, holds loader for five seconds and then opens the real chat', async () => {
+test('project submission starts immediately, holds the loader briefly and opens the real chat', async () => {
   const f = fixture(), root = new f.Node();
   root.prepend = () => {};
   f.Node.prototype.focus = () => {};
@@ -168,7 +177,7 @@ test('project submission starts immediately, holds loader for five seconds and t
   assert.equal(requestCount, 1); assert.equal(submit.disabled, true); assert.equal(submit.attributes['aria-busy'], 'true');
   finishRequest({ active: { id: 'real-chat', projectId: 'real-project' }, ready: false }); await Promise.resolve();
   context.state = { active: { id: 'real-chat', projectId: 'real-project' }, ready: true };
-  f.advance(4999); await Promise.resolve(); assert.equal(applied, 0);
+  f.advance(599); await Promise.resolve(); assert.equal(applied, 0);
   f.advance(1); await task; await Promise.resolve();
   assert.equal(applied, 1); assert.equal(context.page, 'chat'); assert.equal(context.projectId, 'real-project');
   assert.equal(context.projectCreationInFlight, false); assert.equal(submit.disabled, false);
