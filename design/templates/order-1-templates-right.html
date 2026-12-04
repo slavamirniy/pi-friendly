@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Порядок · 1 — шаблоны блоком справа</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="cards.css">
+<link rel="stylesheet" href="recent.css">
+<link rel="stylesheet" href="layout.css">
+<script src="thumbs.js" defer></script>
+<script src="cards.js" defer></script>
+</head>
+<body data-card="sheet" data-autoopen="0">
+<div class="screen">
+  <div class="wrap w960">
+    <div class="cols projects-left">
+      <div>
+        <h1 class="title">С чего начнём?</h1>
+        <p class="sub" style="margin-top: 8px">Продолжите проект или возьмите готовый шаблон справа.</p>
+
+        <p class="section-label">Продолжить</p>
+        <button class="continue">
+          <span class="ic"><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h4l3 4h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm0 0h9"/></svg></span>
+          <span><strong>Сайт пекарни</strong><small>2 чата · вы писали вчера</small></span>
+          <span class="open">Открыть</span>
+        </button>
+
+        <p class="section-label">Ваши проекты</p>
+        <div class="proj-list">
+        <button class="proj-row sm">
+          <span class="proj-icon"><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h4l3 4h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm0 0h9"/></svg></span>
+          <span class="proj-copy"><strong>Магазин цветов</strong><small>1 чат · на прошлой неделе</small></span>
+          <svg class="proj-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+        <button class="proj-row sm">
+          <span class="proj-icon"><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h4l3 4h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm0 0h9"/></svg></span>
+          <span class="proj-copy"><strong>Бот для заявок</strong><small>3 чата · 2 августа</small></span>
+          <svg class="proj-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+        <button class="proj-row sm">
+          <span class="proj-icon"><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h4l3 4h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm0 0h9"/></svg></span>
+          <span class="proj-copy"><strong>Смета ремонта</strong><small>1 чат · в июле</small></span>
+          <svg class="proj-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+          <button class="proj-all">Все проекты (4)<span><svg viewBox="0 0 24 24"><path d="M5 12h14M14 7l5 5-5 5"/></svg></span></button>
+        </div>
+
+        <div class="footline">
+          <button class="blank-link"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Создать проект с нуля</button>
+        </div>
+      </div>
+
+      <div class="tpl-block">
+        <div class="tpl-head">
+          <p class="section-label">Шаблоны</p>
+          <button class="quiet">все</button>
+        </div>
+        <div class="tpl-grid">
+        <button class="tile" data-template="site">
+          <span class="thumb" data-kind="site"></span>
+          <span class="name">Сайт с формой заявки</span>
+          <span class="meta">3 вопроса</span>
+        </button>
+        <button class="tile" data-template="shop">
+          <span class="thumb" data-kind="shop"></span>
+          <span class="name">Интернет-магазин</span>
+          <span class="meta">4 вопроса</span>
+        </button>
+        <button class="tile" data-template="bot">
+          <span class="thumb" data-kind="bot"></span>
+          <span class="name">Телеграм-бот</span>
+          <span class="meta">3 вопроса</span>
+        </button>
+        <button class="tile" data-template="game">
+          <span class="thumb" data-kind="game"></span>
+          <span class="name">Игра «Змейка»</span>
+          <span class="meta">2 вопроса</span>
+        </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="card" id="card">
+    <span class="thumb preview" data-kind="site" id="c-preview"></span>
+    <div class="body">
+      <p class="eyebrow">Шаблон · <span id="c-count"></span></p>
+      <h2 id="c-name"></h2>
+      <p class="lead" id="c-lead"></p>
+      <p class="q-label">Что спрошу</p>
+      <ol class="questions" id="c-questions"></ol>
+    </div>
+    <div class="actions">
+      <button class="btn ghost" data-close>Назад</button>
+      <button class="btn primary" data-start>Начать</button>
+    </div>
+  </div>
+</div>
+
+<div class="badge">Порядок · <b>1 — шаблоны блоком справа</b></div>
+</body>
+</html>

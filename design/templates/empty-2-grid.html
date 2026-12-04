@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Пусто · 2 — Сетка 3×2</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 18px; margin-top: 34px; text-align: left; }
+  .grid .tile .name { font-size: 13px; }
+  .grid .tile .meta { font-size: 11px; }
+  .foot { margin-top: 30px; }
+</style>
+<script src="thumbs.js"></script>
+</head>
+<body>
+<div class="screen">
+  <div class="wrap mid center">
+    <div class="mark"><img src="../../web/ai-diy.png" alt=""></div>
+    <h1 class="title">Что создаём?</h1>
+    <p class="sub">Возьмите готовый шаблон — он задаст несколько вопросов и сразу начнёт работу.</p>
+
+    <div class="grid">
+      <button class="tile">
+        <span class="thumb dashed" data-kind="blank"></span>
+        <span class="name">Свой проект</span>
+        <span class="meta">Опишу задачу сам</span>
+      </button>
+      <button class="tile">
+        <span class="thumb" data-kind="site"></span>
+        <span class="name">Сайт с формой заявки</span>
+        <span class="meta">Разделы, тексты, куда присылать заявки</span>
+      </button>
+      <button class="tile">
+        <span class="thumb" data-kind="shop"></span>
+        <span class="name">Интернет-магазин</span>
+        <span class="meta">Товары, цены, оформление заказа</span>
+      </button>
+      <button class="tile">
+        <span class="thumb" data-kind="bot"></span>
+        <span class="name">Телеграм-бот</span>
+        <span class="meta">Что должен делать и что отвечать</span>
+      </button>
+      <button class="tile">
+        <span class="thumb" data-kind="game"></span>
+        <span class="name">Игра «Змейка»</span>
+        <span class="meta">Управление и оформление</span>
+      </button>
+      <button class="tile">
+        <span class="thumb" data-kind="board"></span>
+        <span class="name">Таблица учёта</span>
+        <span class="meta">Что считаем и какие столбцы</span>
+      </button>
+    </div>
+
+    <button class="quiet foot">У меня уже есть проекты</button>
+  </div>
+</div>
+<div class="badge">Пусто · <b>2 — Сетка 3×2 с описаниями</b></div>
+</body>
+</html>

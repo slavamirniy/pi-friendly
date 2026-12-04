@@ -1,129 +1,136 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  DEFAULT_IMAGE_HISTORY_LIMIT,
-  IMAGE_PLACEHOLDER,
-  countKeptImages,
-  imageHistoryLimit,
-  pruneOldImages,
+  DEFAULT_IMAGE_MAX_BASE64,
+  DEFAULT_IMAGE_MAX_WIDTH,
+  DUPLICATE_IMAGE_PLACEHOLDER,
+  DEFAULT_IMAGE_PLACEHOLDER,
+  dropImageEntries,
+  imageChars,
+  imageEntries,
+  imageKey,
+  imagePressSettings,
+  pressImages,
 } from "./image-history.mjs";
 
-const image = (seed) => ({ type: "image", data: seed, mimeType: "image/png" });
+const image = (seed, size = 12) => ({ type: "image", data: String(seed).padEnd(size, "x"), mimeType: "image/png" });
 const text = (value) => ({ type: "text", text: value });
 
-function turns(count) {
-  const messages = [];
-  for (let index = 0; index < count; index += 1) {
-    messages.push({ role: "user", content: [text(`Запрос ${index}`), image(`user-${index}`)] });
-    messages.push({
-      role: "toolResult",
-      toolName: "read",
-      toolCallId: `call-${index}`,
-      content: [text("Скриншот"), image(`tool-${index}`)],
-    });
-    messages.push({ role: "assistant", content: [text(`Ответ ${index}`)] });
-  }
-  return messages;
+// Deterministic stand-in for pi's resizer: the encoded length is exactly what the fake encoder
+// was allowed to produce, which is what the size guard in pressImages checks.
+function fakeResize(calls) {
+  return async (bytes, mimeType, options) => {
+    calls?.push({ bytes: bytes.length, mimeType, options });
+    const length = Math.max(1, options.maxBytes);
+    return { data: "s".repeat(Math.min(length, options.maxBytes)), mimeType: "image/jpeg", width: 1024, height: 768, wasResized: true };
+  };
 }
 
-test("old images are replaced with a text note while latest ones stay", () => {
-  const messages = turns(4);
-  const pruned = pruneOldImages(messages, 2);
-  // Both images of the running turn plus two images from finished turns.
-  assert.equal(countKeptImages(pruned), 4);
-  assert.deepEqual(pruned.at(-2).content[1], image("tool-3"));
-  assert.deepEqual(pruned.at(-3).content[1], image("user-3"));
-  assert.deepEqual(pruned.at(-5).content[1], image("tool-2"));
-  assert.deepEqual(pruned[0].content[1], { type: "text", text: IMAGE_PLACEHOLDER });
-  assert.equal(pruned.length, messages.length);
-  assert.equal(pruned[0].content[0].text, "Запрос 0");
+test("an oversized image is re-encoded once and then left alone", async () => {
+  const calls = [];
+  const messages = [{ role: "user", content: [text("Скриншот"), image("png-bytes", 5_000)] }];
+  const pressed = await pressImages(messages, { maxChars: 1_000, maxWidth: 1024, resize: fakeResize(calls) });
+  assert.equal(calls.length, 1);
+  assert.equal(pressed[0].content[1].type, "image");
+  assert.equal(pressed[0].content[1].mimeType, "image/jpeg");
+  assert.ok(pressed[0].content[1].data.length <= 1_000);
+
+  // Pressing the result again must not change a single byte: the cache relies on it.
+  const again = await pressImages(pressed, { maxChars: 1_000, maxWidth: 1024, resize: fakeResize(calls) });
+  assert.equal(again, pressed);
+  assert.equal(JSON.stringify(again), JSON.stringify(pressed));
 });
 
-test("pruning does not mutate the original messages", () => {
-  const messages = turns(3);
-  const snapshot = JSON.stringify(messages);
-  pruneOldImages(messages, 1);
-  assert.equal(JSON.stringify(messages), snapshot);
+test("an image already inside the limit never reaches the resizer", async () => {
+  const calls = [];
+  const messages = [{ role: "user", content: [image("small", 500)] }];
+  const pressed = await pressImages(messages, { maxChars: 1_000, resize: fakeResize(calls) });
+  assert.equal(calls.length, 0);
+  assert.equal(pressed, messages);
 });
 
-test("a limit of zero keeps only images of the running turn", () => {
-  const messages = turns(2);
-  const pruned = pruneOldImages(messages, 0);
-  assert.equal(countKeptImages(pruned), 2);
-  assert.deepEqual(pruned.at(-3).content[1], image("user-1"));
-  assert.deepEqual(pruned.at(-2).content[1], image("tool-1"));
-  assert.equal(pruned.filter((message) => message.content?.some?.((block) => block.type === "image")).length, 2);
+test("when the resizer is unavailable the image stays as it is", async () => {
+  const messages = [{ role: "user", content: [image("big", 5_000)] }];
+  assert.equal(await pressImages(messages, { maxChars: 1_000 }), messages);
+  assert.equal(await pressImages(messages, { maxChars: 1_000, resize: async () => null }), messages);
 });
 
-test("screenshots read during the running turn are never dropped", () => {
+test("the same image is attached only once", async () => {
+  const shared = image("same-bytes", 400);
   const messages = [
-    { role: "user", content: [text("Посмотри на скриншот")] },
-    { role: "assistant", content: [{ type: "toolCall", id: "read-1", name: "read", arguments: { path: "a.png" } }] },
-    { role: "toolResult", toolCallId: "read-1", toolName: "read", content: [text("Скриншот"), image("shot-1")] },
-    { role: "assistant", content: [{ type: "toolCall", id: "read-2", name: "read", arguments: { path: "b.png" } }] },
-    { role: "toolResult", toolCallId: "read-2", toolName: "read", content: [text("Скриншот"), image("shot-2")] },
-    { role: "assistant", content: [{ type: "toolCall", id: "read-3", name: "read", arguments: { path: "c.png" } }] },
-    { role: "toolResult", toolCallId: "read-3", toolName: "read", content: [text("Скриншот"), image("shot-3")] },
+    { role: "user", content: [shared] },
+    { role: "assistant", content: [text("Вижу")] },
+    { role: "user", content: [text("Повтори"), { ...shared }] },
   ];
-  const pruned = pruneOldImages(messages, 1);
-  assert.equal(countKeptImages(pruned), 3);
-  assert.deepEqual(pruned[2].content[1], image("shot-1"));
-  assert.deepEqual(pruned[4].content[1], image("shot-2"));
-  assert.deepEqual(pruned[6].content[1], image("shot-3"));
+  const pressed = await pressImages(messages);
+  assert.deepEqual(pressed[0].content[0], shared);
+  assert.deepEqual(pressed[2].content[1], { type: "text", text: DUPLICATE_IMAGE_PLACEHOLDER });
 });
 
-test("all images of the newest user message survive even above the limit", () => {
-  const messages = [
-    { role: "user", content: [image("old")] },
-    { role: "assistant", content: [text("Хорошо")] },
-    {
-      role: "user",
-      content: [
-        image("ref-1"),
-        image("ref-2"),
-        image("ref-3"),
-        { type: "text", text: "Сделай коллаж" },
-      ],
+test("resized images are reused from the cache instead of being encoded again", async () => {
+  let encoded = 0;
+  const cache = new Map();
+  const options = {
+    maxChars: 1_000,
+    resize: async (_bytes, _mime, opts) => {
+      encoded += 1;
+      return { data: "s".repeat(opts.maxBytes), mimeType: "image/jpeg" };
     },
-  ];
-  const pruned = pruneOldImages(messages, 0);
-  assert.equal(countKeptImages(pruned), 3);
-  assert.deepEqual(pruned[0].content[0], { type: "text", text: IMAGE_PLACEHOLDER });
-  assert.deepEqual(pruned[2].content[0], image("ref-1"));
+    cache: { get: (key) => cache.get(key), set: (key, value) => cache.set(key, value) },
+  };
+  const first = [{ role: "user", content: [image("one", 5_000)] }];
+  await pressImages(first, options);
+  await pressImages(first, options);
+  assert.equal(encoded, 1);
 });
 
-test("plain text, missing content and unknown roles are untouched", () => {
+test("image entries are listed oldest first and can be dropped", () => {
+  const messages = [
+    { role: "user", content: [image("a", 100)] },
+    { role: "assistant", content: [text("ok")] },
+    { role: "toolResult", toolCallId: "1", toolName: "read", content: [text("файл"), image("b", 300)] },
+    { role: "toolResult", toolCallId: "2", toolName: "read", content: [text("файл"), image("c", 200)] },
+  ];
+  const entries = imageEntries(messages);
+  assert.deepEqual(entries.map((entry) => entry.chars), [100, 300, 200]);
+  assert.equal(imageChars(messages), 600);
+
+  const dropped = dropImageEntries(messages, entries.slice(0, 2));
+  assert.deepEqual(dropped[0].content[0], { type: "text", text: DEFAULT_IMAGE_PLACEHOLDER });
+  assert.deepEqual(dropped[2].content[1], { type: "text", text: DEFAULT_IMAGE_PLACEHOLDER });
+  assert.deepEqual(dropped[3].content[1], image("c", 200));
+  assert.deepEqual(messages[2].content[1], image("b", 300));
+});
+
+test("plain text and missing content are untouched", async () => {
   const messages = [
     { role: "user", content: "Просто текст" },
     { role: "assistant", content: [text("Ответ")] },
-    { role: "user", content: [{ type: "text", text: "Без картинок" }] },
     { role: "compactionSummary", summary: "Кратко", tokensBefore: 100, timestamp: 1 },
   ];
-  assert.equal(pruneOldImages(messages, 0), messages);
-  assert.equal(pruneOldImages(undefined), undefined);
-  assert.equal(pruneOldImages(null), null);
-  assert.equal(pruneOldImages([], 2).length, 0);
+  assert.equal(await pressImages(messages), messages);
+  assert.equal(await pressImages(undefined), undefined);
+  assert.equal(imageChars(undefined), 0);
 });
 
-test("default limit honours the environment override", () => {
-  const saved = process.env.PI_FRIENDLY_IMAGE_LIMIT;
-  delete process.env.PI_FRIENDLY_IMAGE_LIMIT;
-  assert.equal(imageHistoryLimit({}), DEFAULT_IMAGE_HISTORY_LIMIT);
-  assert.equal(imageHistoryLimit({ imageHistory: 5 }), 5);
-  assert.equal(imageHistoryLimit({ imageHistory: -1 }), DEFAULT_IMAGE_HISTORY_LIMIT);
-  process.env.PI_FRIENDLY_IMAGE_LIMIT = "7";
-  assert.equal(imageHistoryLimit({ imageHistory: 5 }), 7);
-  if (saved === undefined) delete process.env.PI_FRIENDLY_IMAGE_LIMIT;
-  else process.env.PI_FRIENDLY_IMAGE_LIMIT = saved;
+test("the fingerprint ignores the middle of the payload but not its length", () => {
+  const head = "A".repeat(2048);
+  const tail = "B".repeat(2048);
+  assert.equal(imageKey(head + "one" + tail), imageKey(head + "two" + tail));
+  assert.notEqual(imageKey(head + "one" + tail), imageKey(head + "one" + tail + "C"));
 });
-test("an image repeated later in the history is not sent twice", async () => {
-  const { DUPLICATE_IMAGE_PLACEHOLDER } = await import("./image-history.mjs");
-  const messages = [
-    { role: "user", content: [image("same-bytes")] },
-    { role: "assistant", content: [text("Вижу")] },
-    { role: "user", content: [text("Повтори"), image("same-bytes")] },
-  ];
-  const pruned = pruneOldImages(messages, 2);
-  assert.equal(countKeptImages(pruned), 1);
-  assert.deepEqual(pruned[0].content[0], { type: "text", text: DUPLICATE_IMAGE_PLACEHOLDER });
+
+test("sizes come from the environment and preferences", () => {
+  const saved = { max: process.env.PI_FRIENDLY_IMAGE_MAX, width: process.env.PI_FRIENDLY_IMAGE_WIDTH };
+  delete process.env.PI_FRIENDLY_IMAGE_MAX;
+  delete process.env.PI_FRIENDLY_IMAGE_WIDTH;
+  assert.deepEqual(imagePressSettings({}), { maxChars: DEFAULT_IMAGE_MAX_BASE64, maxWidth: DEFAULT_IMAGE_MAX_WIDTH });
+  assert.deepEqual(imagePressSettings({ imageMaxBase64: 200_000, imageWidth: 768 }), { maxChars: 200_000, maxWidth: 768 });
+  process.env.PI_FRIENDLY_IMAGE_MAX = "150000";
+  process.env.PI_FRIENDLY_IMAGE_WIDTH = "640";
+  assert.deepEqual(imagePressSettings({ imageMaxBase64: 200_000, imageWidth: 768 }), { maxChars: 150_000, maxWidth: 640 });
+  if (saved.max === undefined) delete process.env.PI_FRIENDLY_IMAGE_MAX;
+  else process.env.PI_FRIENDLY_IMAGE_MAX = saved.max;
+  if (saved.width === undefined) delete process.env.PI_FRIENDLY_IMAGE_WIDTH;
+  else process.env.PI_FRIENDLY_IMAGE_WIDTH = saved.width;
 });

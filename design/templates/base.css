@@ -1,0 +1,299 @@
+@font-face {
+  font-family: Geist;
+  src: url("../../web/fonts/geist-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Geist;
+  src: url("../../web/fonts/geist-cyrillic.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface: #fafafa;
+  --surface-raised: #f5f5f5;
+  --text: #171717;
+  --text-2: #4d4d4d;
+  --muted: #808080;
+  --disabled: #b0b0b0;
+  --line: rgba(0, 0, 0, 0.08);
+  --divider: rgba(0, 0, 0, 0.06);
+  --ring: 0 0 0 1px var(--line);
+  --menu-shadow: 0 0 0 1px var(--line), 0 8px 16px rgba(0, 0, 0, 0.06);
+  --font: Geist, Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f1: 0.16;
+  --f2: 0.09;
+  --f3: 0.05;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0a0a0a;
+  --surface: #111111;
+  --surface-raised: #1a1a1a;
+  --text: #ededed;
+  --text-2: #a3a3a3;
+  --muted: #8a8a8a;
+  --disabled: #555555;
+  --line: rgba(255, 255, 255, 0.1);
+  --divider: rgba(255, 255, 255, 0.07);
+  --menu-shadow: 0 0 0 1px var(--line), 0 8px 24px rgba(0, 0, 0, 0.5);
+  --f1: 0.3;
+  --f2: 0.18;
+  --f3: 0.1;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font: 13.5px/1.5 var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+button { font: inherit; color: inherit; background: none; border: 0; }
+
+.screen {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 44px 24px;
+  background:
+    radial-gradient(90% 70% at 50% 108%, var(--surface) 0%, transparent 72%),
+    var(--bg);
+}
+
+.wrap { width: 100%; max-width: 860px; }
+.wrap.narrow { max-width: 480px; }
+.wrap.mid { max-width: 620px; }
+.wrap.wide { max-width: 1000px; }
+
+.eyebrow {
+  margin: 0;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.7px;
+  line-height: 1.2;
+}
+
+.sub {
+  margin: 9px 0 0;
+  max-width: 46ch;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.center { text-align: center; }
+.center .sub { margin-left: auto; margin-right: auto; }
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: 0 auto 14px;
+  border-radius: 11px;
+  background: #0b1a33;
+  overflow: hidden;
+}
+.mark img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* ---------- thumbnail skeletons ---------- */
+
+.thumb {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 2;
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--ring);
+  overflow: hidden;
+}
+.thumb svg { display: block; width: 100%; height: 100%; }
+.thumb.dashed { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
+.thumb.tint { background: var(--surface-raised); box-shadow: none; }
+.thumb.tint.dashed { background: transparent; }
+
+.f1 { fill: var(--text); opacity: var(--f1); }
+.f2 { fill: var(--text); opacity: var(--f2); }
+.f3 { fill: var(--text); opacity: var(--f3); }
+.s1 { stroke: var(--text); opacity: var(--f1); fill: none; }
+
+/* ---------- template tile ---------- */
+
+.tile {
+  display: grid;
+  gap: 7px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.tile .thumb { transition: background 120ms ease, box-shadow 160ms ease; }
+.tile:hover .thumb { background: var(--surface-raised); box-shadow: 0 0 0 1px var(--line); }
+.tile:hover .thumb.dashed { background: var(--surface); }
+.tile .name {
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.1px;
+}
+.tile .meta {
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.25;
+}
+
+.row { display: grid; gap: 14px; }
+
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.quiet {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 11.5px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-color: var(--line);
+  cursor: pointer;
+}
+.quiet:hover { color: var(--text); }
+
+.plus-glyph {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow: var(--ring);
+  color: var(--text-2);
+}
+.plus-glyph svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+
+/* ---------- existing start screen pieces (for "with projects") ---------- */
+
+.projects-row {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 12px;
+}
+.create-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 168px;
+  min-height: 168px;
+  padding: 16px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--ring);
+  text-align: center;
+  cursor: pointer;
+}
+.create-card:hover { background: var(--surface-raised); }
+.create-card .icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--bg);
+  box-shadow: var(--ring);
+  color: var(--text-2);
+}
+.create-card .icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+.create-card strong { margin-top: 7px; font-size: 15px; font-weight: 600; letter-spacing: -0.25px; }
+.create-card small { color: var(--muted); font-size: 11px; line-height: 1.45; }
+
+.recent {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 216px;
+  height: 168px;
+  padding: 10px;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--ring);
+}
+.recent .eyebrow { padding: 0 2px; font-size: 9.5px; }
+.recent-list { display: flex; flex-direction: column; gap: 3px; }
+.recent-row {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 2px 7px 2px 11px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text);
+  font-size: 11px;
+  text-align: left;
+  cursor: pointer;
+}
+.recent-row:hover { background: var(--surface-raised); }
+.recent-row svg { width: 13px; height: 13px; fill: none; stroke: var(--text-2); stroke-width: 1.6; stroke-linejoin: round; }
+.recent-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recent .all {
+  margin-top: auto;
+  padding: 0 2px;
+  min-height: 20px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-size: 10.5px;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+/* ---------- variant badge ---------- */
+
+.badge {
+  position: fixed;
+  left: 16px;
+  top: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--disabled);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.badge b { color: var(--muted); font-weight: 600; letter-spacing: 0; text-transform: none; font-size: 11px; }

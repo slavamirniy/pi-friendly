@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Пусто · 6 — Каталог с обложками</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .catalog { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 30px; text-align: left; }
+  .card { display: flex; flex-direction: column; border-radius: 16px; background: var(--surface); box-shadow: var(--ring); overflow: hidden; }
+  .card:hover { background: var(--surface-raised); }
+  .card .thumb { aspect-ratio: 16 / 9; border-radius: 0; background: var(--bg); box-shadow: none; }
+  .card .body { display: grid; gap: 5px; padding: 13px 14px 15px; }
+  .card .name { font-size: 13px; font-weight: 600; letter-spacing: -0.15px; }
+  .card .meta { color: var(--muted); font-size: 11px; line-height: 1.45; }
+  .card .steps { display: flex; gap: 5px; margin-top: 3px; }
+  .card .steps i { height: 3px; flex: 1; border-radius: 2px; background: var(--line); }
+  .card .steps i:first-child { background: var(--text-2); opacity: 0.55; }
+  .blank-card { display: grid; place-items: center; gap: 8px; border: 0; background: transparent; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line); color: var(--muted); text-align: center; padding: 18px; cursor: pointer; }
+  .blank-card:hover { background: var(--surface); color: var(--text); }
+  .blank-card strong { font-size: 12.5px; font-weight: 500; }
+  .blank-card small { font-size: 10.5px; }
+  .rowfoot { display: flex; justify-content: center; margin-top: 24px; }
+</style>
+<script src="thumbs.js"></script>
+</head>
+<body>
+<div class="screen">
+  <div class="wrap">
+    <div class="center">
+      <div class="mark"><img src="../../web/ai-diy.png" alt=""></div>
+      <h1 class="title">Что создаём?</h1>
+      <p class="sub">Выберите шаблон — он задаст вопросы и сразу начнёт собирать. Всё можно будет поменять.</p>
+    </div>
+
+    <div class="catalog">
+      <button class="tile card">
+        <span class="thumb" data-kind="site"></span>
+        <span class="body">
+          <span class="name">Сайт с формой заявки</span>
+          <span class="meta">Лендинг с разделами и приёмом заявок</span>
+          <span class="steps"><i></i><i></i><i></i></span>
+        </span>
+      </button>
+      <button class="tile card">
+        <span class="thumb" data-kind="shop"></span>
+        <span class="body">
+          <span class="name">Интернет-магазин</span>
+          <span class="meta">Каталог, корзина и оформление заказа</span>
+          <span class="steps"><i></i><i></i><i></i><i></i></span>
+        </span>
+      </button>
+      <button class="tile card">
+        <span class="thumb" data-kind="bot"></span>
+        <span class="body">
+          <span class="name">Телеграм-бот</span>
+          <span class="meta">Отвечает на сообщения и ведёт по шагам</span>
+          <span class="steps"><i></i><i></i><i></i></span>
+        </span>
+      </button>
+      <button class="tile card">
+        <span class="thumb" data-kind="game"></span>
+        <span class="body">
+          <span class="name">Игра «Змейка»</span>
+          <span class="meta">Простая игра в браузере</span>
+          <span class="steps"><i></i><i></i></span>
+        </span>
+      </button>
+      <button class="tile card">
+        <span class="thumb" data-kind="board"></span>
+        <span class="body">
+          <span class="name">Таблица учёта</span>
+          <span class="meta">Расходы, склад или список дел</span>
+          <span class="steps"><i></i><i></i><i></i></span>
+        </span>
+      </button>
+      <button class="blank-card">
+        <span class="plus-glyph"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+        <strong>Свой проект</strong>
+        <small>С чистого листа, без вопросов</small>
+      </button>
+    </div>
+
+    <div class="rowfoot">
+      <button class="quiet">У меня уже есть проекты</button>
+    </div>
+  </div>
+</div>
+<div class="badge">Пусто · <b>6 — Каталог с обложками</b></div>
+</body>
+</html>

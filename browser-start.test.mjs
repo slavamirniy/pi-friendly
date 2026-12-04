@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {EventEmitter} from 'node:events';
-import {canAutoOpen,launchBrowser} from './browser-start.mjs';
+import {canAutoOpen,hideConsole,launchBrowser,wantsHiddenConsole} from './browser-start.mjs';
 import {startWebServer} from './web-server.mjs';
 
 test('only local interactive desktop startup opens a tab',()=>{
@@ -40,3 +40,32 @@ test('missing or ineffective desktop handler leaves a bounded failure',async()=>
     }}),/терминале/);
   }
 });
+
+test('скрытие консоли включено по умолчанию на Windows и отключается нулём',()=>{
+  assert.equal(wantsHiddenConsole({platform:'win32',env:{}}),true);
+  assert.equal(wantsHiddenConsole({platform:'win32',env:{PI_FRIENDLY_HIDE_CONSOLE:'1'}}),true);
+  assert.equal(wantsHiddenConsole({platform:'win32',env:{PI_FRIENDLY_HIDE_CONSOLE:'0'}}),false);
+  assert.equal(wantsHiddenConsole({platform:'darwin',env:{}}),false);
+  assert.equal(wantsHiddenConsole({platform:'linux',env:{}}),false);
+  // Дочерний RPC-процесс не должен прятать собственную консоль.
+  assert.equal(wantsHiddenConsole({platform:'win32',env:{PI_FRIENDLY_WEB_CHILD:'1'}}),false);
+});
+
+test('скрытие консоли не роняет запуск, если PowerShell недоступен',async()=>{
+  assert.equal(await hideConsole({platform:'darwin'}),false);
+  const child=new EventEmitter();child.kill=()=>{};
+  const failed=await hideConsole({platform:'win32',timeout:50,launch:()=>{
+    queueMicrotask(()=>child.emit('error',new Error('powershell заблокирован')));
+    return child;
+  }});
+  assert.equal(failed,false);
+  const okChild=new EventEmitter();okChild.kill=()=>{};
+  const ok=await hideConsole({platform:'win32',launch:(cmd,args)=>{
+    assert.equal(cmd,'powershell.exe');
+    assert.ok(args.includes('-WindowStyle'));
+    queueMicrotask(()=>okChild.emit('exit',0));
+    return okChild;
+  }});
+  assert.equal(ok,true);
+});
+

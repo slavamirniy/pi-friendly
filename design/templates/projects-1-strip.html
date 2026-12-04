@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проекты · 1 — Полоска под рядом</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .strip { margin-top: 22px; }
+  .strip .rail { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 10px; }
+  .strip .tile .name { font-size: 11.5px; }
+  .strip .tile .meta { font-size: 10px; }
+  .strip-wrap { width: 462px; max-width: 100%; }
+  .stack { display: grid; justify-items: center; }
+  .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+</style>
+<script src="thumbs.js"></script>
+</head>
+<body>
+<div class="screen">
+  <div class="stack">
+    <div class="projects-row">
+      <button class="create-card">
+        <span class="icon"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+        <strong>Создать проект</strong>
+        <small>Отдельная папка для задачи</small>
+      </button>
+
+      <div class="recent">
+        <p class="eyebrow">Последние</p>
+        <div class="recent-list">
+          <button class="recent-row"><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h4l3 4h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm0 0h9"/></svg><span>Сайт пекарни</span></button>
+          <button class="recent-row"><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h4l3 4h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm0 0h9"/></svg><span>Магазин цветов</span></button>
+          <button class="recent-row"><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h4l3 4h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm0 0h9"/></svg><span>Бот для заявок</span></button>
+        </div>
+        <button class="all">Все проекты →</button>
+      </div>
+    </div>
+
+    <div class="strip strip-wrap">
+      <div class="head">
+        <p class="eyebrow">Начать с шаблона</p>
+        <button class="quiet">все</button>
+      </div>
+      <div class="rail">
+        <button class="tile">
+          <span class="thumb" data-kind="site"></span>
+          <span class="name">Сайт заявок</span>
+          <span class="meta">3 вопроса</span>
+        </button>
+        <button class="tile">
+          <span class="thumb" data-kind="shop"></span>
+          <span class="name">Магазин</span>
+          <span class="meta">4 вопроса</span>
+        </button>
+        <button class="tile">
+          <span class="thumb" data-kind="bot"></span>
+          <span class="name">Телеграм-бот</span>
+          <span class="meta">3 вопроса</span>
+        </button>
+        <button class="tile">
+          <span class="thumb" data-kind="game"></span>
+          <span class="name">Игра</span>
+          <span class="meta">2 вопроса</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="badge">Проекты · <b>1 — Полоска шаблонов под рядом</b></div>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проекты · карточка A — модальная</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="cards.css">
+<script src="thumbs.js" defer></script>
+<script src="cards.js" defer></script>
+</head>
+<body data-card="modal">
+<div class="screen">
+  <div class="stack">
+    <div class="projects-row" style="gap: 12px">
+      <button class="create-card">
+        <span class="icon"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+        <strong>Создать проект</strong>
+        <small>Пустая папка для задачи</small>
+      </button>
+
+      <div class="recent">
+        <p class="eyebrow">Последние</p>
+        <div class="recent-list">
+          <button class="recent-row"><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h4l3 4h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm0 0h9"/></svg><span>Сайт пекарни</span></button>
+          <button class="recent-row"><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h4l3 4h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm0 0h9"/></svg><span>Магазин цветов</span></button>
+          <button class="recent-row"><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h4l3 4h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm0 0h9"/></svg><span>Бот для заявок</span></button>
+        </div>
+        <button class="all">Все проекты →</button>
+      </div>
+    </div>
+
+    <div class="strip-wrap">
+      <div class="strip-head">
+        <p class="eyebrow">Начать с шаблона</p>
+        <button class="quiet">все</button>
+      </div>
+      <div class="rail4">
+        <button class="tile" data-template="site">
+          <span class="thumb" data-kind="site"></span>
+          <span class="name">Сайт заявок</span>
+          <span class="meta">3 вопроса</span>
+        </button>
+        <button class="tile" data-template="shop">
+          <span class="thumb" data-kind="shop"></span>
+          <span class="name">Магазин</span>
+          <span class="meta">4 вопроса</span>
+        </button>
+        <button class="tile" data-template="bot">
+          <span class="thumb" data-kind="bot"></span>
+          <span class="name">Телеграм-бот</span>
+          <span class="meta">3 вопроса</span>
+        </button>
+        <button class="tile" data-template="game">
+          <span class="thumb" data-kind="game"></span>
+          <span class="name">Игра</span>
+          <span class="meta">2 вопроса</span>
+        </button>
+      </div>
+    </div>
+
+    <p class="hint">Нажмите на шаблон — откроется карточка. Esc или «Назад» закрывают.</p>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="card" id="card">
+    <span class="thumb preview" data-kind="site" id="c-preview"></span>
+    <div class="body">
+      <p class="eyebrow">Шаблон · <span id="c-count"></span></p>
+      <h2 id="c-name"></h2>
+      <p class="lead" id="c-lead"></p>
+      <p class="q-label">Что спрошу</p>
+      <ol class="questions" id="c-questions"></ol>
+    </div>
+    <div class="actions">
+      <button class="btn ghost" data-close>Назад</button>
+      <button class="btn primary" data-start>Начать</button>
+    </div>
+  </div>
+</div>
+
+<div class="badge">Проекты · <b>A — модальная карточка</b></div>
+</body>
+</html>

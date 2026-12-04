@@ -42,6 +42,150 @@ test('terminal-owned chat stays read only; new project uses its own folder',asyn
  assert.equal((await h.request('prompt',{chat:opened.data.active.id,text:'нет'})).status,400);
  const created=await h.request('create-project',{name:'Новый'});assert.equal(created.status,200);assert.equal(h.calls[0].cwd,process.cwd()+'/new');assert.equal(created.data.active.projectName,'Новый');
 });
+function fakeVoice(){
+ let phase='ready';
+ const listeners=new Set();
+ const emit=event=>{for(const fn of [...listeners])fn(event);};
+ const API={
+  get state(){return{phase,label:'Голос'};},
+  start:async()=>{},
+  subscribe(fn){listeners.add(fn);return()=>listeners.delete(fn);},
+  cancel(){},
+  dispose(){},
+  toggle(){ if(phase==='ready'){phase='starting';emit({type:'state',state:API.state});} else if(phase==='starting'||phase==='recording'){phase='transcribing';emit({type:'state',state:API.state});} },
+  emit(...args){emit(...args);},
+  setPhase(next){phase=next;emit({type:'state',state:API.state});},
+ };
+ return API;
+}
+test('микрофон останавливается во время ответа модели и без флага владельца',async t=>{
+ const voice=fakeVoice();
+ const h=await fixture(t,{options:{voice,makeRpc:customRpc(({type,emit})=>{
+  if(type==='get_state')return{model:{id:'test',provider:'local'}};
+  if(type==='get_messages')return{messages:[{role:'user',content:'Привет'}]};
+  if(type==='prompt'){emit({type:'agent_start'});return{};}
+  return{};
+ })}});
+ const p=(await h.request('catalog')).data.projects[0];
+ const opened=await h.request('open',{id:p.chats[0].id});
+ const chat=opened.data.active.id;
+ assert.equal((await h.request('prompt',{chat,text:'Расскажи'})).status,200);
+ // Пока модель отвечает, запись включается и останавливается штатно.
+ assert.equal((await h.request('voice',{chat})).status,200);
+ assert.equal(voice.state.phase,'starting');
+ assert.equal((await h.request('voice',{chat,stop:true})).status,200);
+ assert.equal(voice.state.phase,'transcribing','стоп сработал во время генерации');
+ // Запись, начатая в консоли (voiceOwned=false), тоже останавливается.
+ voice.setPhase('recording');
+ assert.equal((await h.request('voice',{chat})).status,200);
+ assert.equal(voice.state.phase,'transcribing');
+ // Повторная остановка безвредна: не ошибка, а «уже распознаётся».
+ const again=await h.request('voice',{chat,stop:true});
+ assert.equal(again.status,200);
+ assert.equal(again.data.busy,true);
+});
+test('templates endpoint serves a sorted brief list and tolerates a slow provider',async t=>{
+ let calls=0;
+ const h=await fixture(t,{options:{loadTemplates:async()=>{calls++;await new Promise(r=>setTimeout(r,15));return [{id:'game',name:'Игра',hint:'2 вопроса',lead:'Игра',kind:'game',icon:'agents',popular:true,questions:[],prompt:'p'},{id:'landing',name:'Сайт',hint:'3 вопроса',lead:'Сайт',kind:'site',icon:'home',popular:true,questions:[],prompt:'p'}];}}});
+ const res=await h.request('templates');
+ assert.equal(res.status,200);
+ assert.deepEqual(res.data.templates.map(x=>x.id),['game','landing']);
+ assert.equal(calls,1);
+});
+test('templates endpoint reports where the list came from',async t=>{
+ const h=await fixture(t,{options:{loadTemplates:async()=>([{id:'crm',name:'CRM',hint:'h',lead:'l',kind:'board',icon:'agents',popular:true,questions:[],prompt:'p'}])}});
+ const res=await h.request('templates');
+ assert.equal(res.status,200);
+ assert.deepEqual(res.data.templates.map(x=>x.id),['crm']);
+ // Без встроенного id: источник сообщает модуль загрузки, а не запрос.
+ assert.equal(typeof res.data.source,'string');
+ // supported=false — сервер ещё не отдаёт шаблоны: клиент не предлагает обновление.
+ assert.equal(typeof res.data.supported,'boolean');
+});
+test('create-project resolves a template that exists only on the server',async t=>{
+ const seen=[];
+ const serverTemplate={id:'crm-server',name:'CRM сервер',hint:'h',lead:'l',kind:'board',icon:'agents',popular:true,questions:[{id:'q',text:'Кто?',short:'Кто',placeholder:''}],prompt:'Сделай CRM'};
+ const h=await fixture(t,{options:{loadTemplates:async()=>([serverTemplate]),createProjectFromTemplate:async payload=>seen.push(payload)}});
+ const created=await h.request('create-project',{name:serverTemplate.name,template:serverTemplate.id});
+ assert.equal(created.status,200);
+ assert.equal(created.data.template.id,'crm-server');
+ assert.equal(seen.length,1);
+ // Неизвестный id по-прежнему отклоняется.
+ assert.equal((await h.request('create-project',{name:'Нет',template:'missing'})).status,400);
+});
+test('create-project with a template returns the brief and records the template',async t=>{
+ const seen=[];
+ const h=await fixture(t,{options:{createProjectFromTemplate:async payload=>seen.push(payload)}});
+ const created=await h.request('create-project',{name:'CRM-система',template:'crm'});
+ assert.equal(created.status,200);
+ assert.equal(created.data.template.id,'crm');
+ // Встроенный шаблон-интервью: готовых вопросов нет, их подбирает модель,
+ // а инструкция разработчику лежит целиком в prompt.
+ assert.equal(created.data.template.interview,true);
+ assert.deepEqual(created.data.template.questions,[]);
+ // Промпт в браузер не отправляется: он уже пришёл в /api/templates.
+ assert.equal(created.data.template.prompt,undefined);
+ assert.equal(seen.length,1);
+ assert.equal(typeof seen[0].cwd,'string');
+});
+test('бриф подбирает вопросы моделью и собирает задачу без чата',async t=>{
+ const inputs=[];
+ const h=await fixture(t,{options:{
+  generateBrief:async(input)=>{inputs.push(input);return JSON.stringify({status:'questions',note:'Уточню',questions:[{id:'who',text:'Кто пользуется?',type:'single',options:['только я','мастера']}]});},
+ }});
+ const plan=await h.request('brief',{description:'CRM для СТО',answers:[],round:0});
+ assert.equal(plan.status,200);
+ assert.equal(plan.data.status,'questions');
+ assert.equal(plan.data.questions[0].id,'who');
+ assert.deepEqual(plan.data.questions[0].options,['только я','мастера']);
+ assert.match(inputs[0],/CRM для СТО/,'описание ушло в модель');
+ // Готовый текст задачи: инструкция шаблона плюс описание и ответы.
+ const built=await h.request('brief-prompt',{template:'crm',description:'CRM для СТО',answers:[{id:'who',text:'Кто пользуется?',value:'только я'}]});
+ assert.equal(built.status,200);
+ assert.match(built.data.text,/# Что уже известно о задаче/);
+ assert.match(built.data.text,/CRM для СТО/);
+ assert.match(built.data.text,/1\. Кто пользуется\? — только я/);
+ assert.ok(built.data.text.trimEnd().endsWith('Начинай работу.'));
+});
+test('повторный вопрос из второго круга отбрасывается, а список заданных уходит модели',async t=>{
+ const inputs=[];
+ const h=await fixture(t,{options:{generateBrief:async(input)=>{inputs.push(input);
+  return JSON.stringify({status:'questions',questions:[
+   {id:'who',text:'Кто пользуется?',type:'single',options:['я','мастера']},
+   {id:'stages',text:'Какие этапы у сделки?',type:'text'},
+  ]});}}});
+ const res=await h.request('brief',{description:'CRM',answers:[{id:'who',text:'Кто пользуется?',value:'я'}],asked:['Кто пользуется?'],round:1});
+ assert.equal(res.status,200);
+ // Тот же вопрос второй раз не показываем.
+ assert.deepEqual(res.data.questions.map(q=>q.id),['stages']);
+ assert.match(inputs[0],/не повторяй их/);
+ assert.match(inputs[0],/Кто пользуется\?/);
+ // Если после отсева ничего не осталось — опрос считается законченным.
+ const done=await fixture(t,{options:{generateBrief:async()=>JSON.stringify({status:'questions',questions:[{id:'who',text:'Кто пользуется?',type:'text'}]})}});
+ const empty=await done.request('brief',{description:'CRM',asked:['Кто пользуется?'],round:1});
+ assert.equal(empty.data.status,'ready');
+ assert.deepEqual(empty.data.questions,[]);
+});
+test('бриф без описания и без модели отвечает понятной ошибкой',async t=>{
+ const none=await fixture(t,{options:{generateBrief:undefined}});
+ const res=await none.request('brief',{description:'CRM'});
+ assert.equal(res.status,400);
+ assert.match(res.data.error,/Подбор вопросов недоступен/);
+ const h=await fixture(t,{options:{generateBrief:async()=>'{}'}});
+ const empty=await h.request('brief',{description:'',answers:[]});
+ assert.equal(empty.status,400);
+ assert.match(empty.data.error,/Опишите задачу/);
+ // Пустой ответ модели — это «вопросов больше нет», а не ошибка.
+ const ready=await h.request('brief',{description:'CRM'});
+ assert.equal(ready.status,200);
+ assert.equal(ready.data.status,'ready');
+});
+test('create-project rejects an unknown template before creating a folder',async t=>{
+ const h=await fixture(t);
+ const res=await h.request('create-project',{name:'Что-то',template:'no-such'});
+ assert.equal(res.status,400);
+ assert.match(res.data.error,/Шаблон не найден/);
+});
 test('public messages expose model thinking separately and keep hostile strings as data',()=>{
  const message=publicMessage({role:'assistant',content:[{type:'thinking',thinking:'hidden'},{type:'text',text:'<script>alert(1)</script>'}]});assert.equal(message.text,'<script>alert(1)</script>');assert.equal(message.thinking,'hidden');
 });
@@ -567,6 +711,58 @@ test('compaction refreshes history at the end of the run and never resurrects ol
  assert.equal(live.messages[0].text,'## Итог');
  assert.equal(live.messages[0].tokensBefore,1000);
  assert.ok(!live.messages.some((message)=>message.text==='Старый ответ'));
+});
+
+test('падение процесса pi помечает сессию и восстанавливается одной командой',async t=>{
+ let emit,alive=true;
+ const h=await fixture(t,{options:{makeRpc:customRpc(({type,emit:onEvent})=>{
+  emit=onEvent;
+  if(type==='get_state')return{model:{id:'test',provider:'local'},isStreaming:false};
+  if(type==='get_messages')return{messages:[{role:'user',content:'Привет'}]};
+  return{};
+ })}});
+ const p=(await h.request('catalog')).data.projects[0];
+ const opened=await h.request('open',{id:p.chats[0].id});
+ assert.equal(opened.status,200);
+ assert.equal((await h.state()).sessionFailed,false);
+ // Дочерний процесс pi завершился.
+ emit({type:'process_error',message:'pi завершился (1). Откройте чат повторно.'});
+ let live=await h.state();
+ assert.equal(live.sessionFailed,true);
+ assert.match(live.error,/pi завершился/);
+ // Восстановление переоткрывает тот же чат, история остаётся.
+ const restored=await h.request('resume-session',{chat:opened.data.active.id});
+ assert.equal(restored.status,200);
+ assert.equal(restored.data.active.id,opened.data.active.id);
+ live=await h.state();
+ assert.equal(live.sessionFailed,false);
+ assert.equal(live.error,null);
+ assert.equal(live.ready,true);
+ assert.ok(live.messages.some(message=>message.text==='Привет'));
+});
+
+test('нехватка средств помечает баланс и обновляет счёт',async t=>{
+ let emit,refreshed=0;
+ const h=await fixture(t,{options:{
+  billing:{snapshot:()=>({access:'ready',account:{available:100}}),subscribe:()=>()=>{},refresh:async()=>{refreshed+=1;return{access:'empty'};}},
+  makeRpc:customRpc(({type,emit:onEvent})=>{
+   emit=onEvent;
+   if(type==='get_state')return{model:{id:'test',provider:'local'},isStreaming:false};
+   if(type==='get_messages')return{messages:[{role:'user',content:'Привет'}]};
+   if(type==='prompt')return{};
+   return{};
+  }),
+ }});
+ const p=(await h.request('catalog')).data.projects[0];
+ const opened=await h.request('open',{id:p.chats[0].id});
+ const sent=await h.request('prompt',{chat:opened.data.active.id,text:'Привет'});
+ assert.equal(sent.status,200);
+ emit({type:'agent_start'});
+ emit({type:'auto_retry_end',success:false,finalError:'insufficient_user_quota: 您的可用额度不足'});
+ const live=await h.state();
+ assert.equal(live.billingIssue,true);
+ assert.match(live.error,/insufficient_user_quota/);
+ assert.ok(refreshed>0,'баланс перечитан, чтобы показать актуальный остаток');
 });
 
 test('context window usage is exposed to the sidebar',async t=>{

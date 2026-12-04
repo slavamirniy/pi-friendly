@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проекты · 2 — Третий блок в ряду</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .row3 { display: flex; align-items: stretch; justify-content: center; gap: 12px; }
+  .tpl-card {
+    display: flex; flex-direction: column; gap: 8px; width: 196px; height: 168px; padding: 12px;
+    border: 0; border-radius: 16px; background: var(--surface); box-shadow: var(--ring); text-align: left; cursor: pointer;
+  }
+  .tpl-card:hover { background: var(--surface-raised); }
+  .tpl-card .eyebrow { padding: 0 2px; font-size: 9.5px; }
+  .tpl-list { display: grid; gap: 2px; }
+  .tpl-row { display: grid; grid-template-columns: 30px minmax(0, 1fr); align-items: center; gap: 9px; padding: 3px 6px; border: 0; border-radius: 6px; background: transparent; text-align: left; cursor: pointer; }
+  .tpl-row:hover { background: var(--surface-raised); }
+  .tpl-row .thumb { width: 30px; aspect-ratio: 3 / 2; border-radius: 4px; background: var(--bg); }
+  .tpl-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
+  .tpl-card .all { margin-top: auto; padding: 0 2px; border: 0; background: none; color: var(--text); font-size: 10.5px; text-align: left; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+</style>
+<script src="thumbs.js"></script>
+</head>
+<body>
+<div class="screen">
+  <div class="row3">
+    <button class="create-card">
+      <span class="icon"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+      <strong>Создать проект</strong>
+      <small>Отдельная папка для задачи</small>
+    </button>
+
+    <div class="tpl-card">
+      <p class="eyebrow">По шаблону</p>
+      <div class="tpl-list">
+        <button class="tpl-row"><span class="thumb" data-kind="site"></span><span>Сайт с формой заявки</span></button>
+        <button class="tpl-row"><span class="thumb" data-kind="shop"></span><span>Интернет-магазин</span></button>
+        <button class="tpl-row"><span class="thumb" data-kind="bot"></span><span>Телеграм-бот</span></button>
+        <button class="tpl-row"><span class="thumb" data-kind="game"></span><span>Игра «Змейка»</span></button>
+      </div>
+      <button class="all">Все шаблоны →</button>
+    </div>
+
+    <div class="recent">
+      <p class="eyebrow">Последние</p>
+      <div class="recent-list">
+        <button class="recent-row"><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h4l3 4h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm0 0h9"/></svg><span>Сайт пекарни</span></button>
+        <button class="recent-row"><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h4l3 4h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm0 0h9"/></svg><span>Магазин цветов</span></button>
+        <button class="recent-row"><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h4l3 4h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm0 0h9"/></svg><span>Бот для заявок</span></button>
+      </div>
+      <button class="all">Все проекты →</button>
+    </div>
+  </div>
+</div>
+<div class="badge">Проекты · <b>2 — Третий блок «По шаблону» в том же ряду</b></div>
+</body>
+</html>

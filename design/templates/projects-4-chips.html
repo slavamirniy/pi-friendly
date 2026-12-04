@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проекты · 4 — Строка поиска</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .column { display: grid; gap: 20px; width: 420px; max-width: 100%; }
+  .ask { display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 14px; border-radius: 12px; background: var(--surface); box-shadow: var(--ring); text-align: left; }
+  .ask span { flex: 1; color: var(--muted); font-size: 13px; }
+  .ask .send { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: var(--text); color: var(--bg); }
+  .ask .send svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 11px 0 5px;
+    border: 0; border-radius: 9px; background: var(--surface); box-shadow: var(--ring);
+    color: var(--text); font-size: 11.5px; cursor: pointer;
+  }
+  .chip:hover { background: var(--surface-raised); }
+  .chip .thumb { width: 24px; aspect-ratio: 3 / 2; border-radius: 4px; }
+  .chip .dot { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 5px; box-shadow: inset 0 0 0 1px var(--line); color: var(--text-2); }
+  .chip .dot svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; }
+  .blankline { display: flex; align-items: center; justify-content: center; }
+</style>
+<script src="thumbs.js"></script>
+</head>
+<body>
+<div class="screen">
+  <div class="column">
+    <div class="ask">
+      <span>Опишите задачу или выберите шаблон ниже</span>
+      <div class="send"><svg viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></div>
+    </div>
+
+    <div class="chips">
+      <button class="chip"><span class="dot"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>Свой проект</button>
+      <button class="chip"><span class="thumb" data-kind="site"></span>Сайт с формой заявки</button>
+      <button class="chip"><span class="thumb" data-kind="shop"></span>Интернет-магазин</button>
+      <button class="chip"><span class="thumb" data-kind="bot"></span>Телеграм-бот</button>
+      <button class="chip"><span class="thumb" data-kind="game"></span>Игра «Змейка»</button>
+      <button class="chip"><span class="thumb" data-kind="board"></span>Таблица учёта</button>
+    </div>
+
+    <div class="projects-row">
+      <div class="recent" style="width: 100%; height: auto;">
+        <p class="eyebrow">Последние проекты</p>
+        <div class="recent-list">
+          <button class="recent-row"><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h4l3 4h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm0 0h9"/></svg><span>Сайт пекарни · 2 чата</span></button>
+          <button class="recent-row"><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h4l3 4h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm0 0h9"/></svg><span>Магазин цветов · 1 чат</span></button>
+          <button class="recent-row"><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h4l3 4h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm0 0h9"/></svg><span>Бот для заявок · 3 чата</span></button>
+        </div>
+        <button class="all">Все проекты →</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="badge">Проекты · <b>4 — Строка ввода и чипсы шаблонов</b></div>
+</body>
+</html>

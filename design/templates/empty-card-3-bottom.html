@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Пусто · карточка C — панель снизу</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="cards.css">
+<script src="thumbs.js" defer></script>
+<script src="cards.js" defer></script>
+</head>
+<body data-card="bottom">
+<div class="screen">
+  <div class="wrap mid center">
+    <div class="mark"><img src="../../web/ai-diy.png" alt=""></div>
+    <h1 class="title">Что создаём?</h1>
+    <p class="sub">Возьмите готовый шаблон — он задаст несколько вопросов и сразу начнёт работу.</p>
+
+    <div class="grid6" style="margin-top: 34px">
+      <button class="tile" title="Пустой проект — без вопросов">
+        <span class="thumb dashed" data-kind="blank"></span>
+        <span class="name">Свой проект</span>
+        <span class="meta">Опишу задачу сам</span>
+      </button>
+      <button class="tile" data-template="site">
+        <span class="thumb" data-kind="site"></span>
+        <span class="name">Сайт с формой заявки</span>
+        <span class="meta">Разделы, тексты, куда присылать заявки</span>
+      </button>
+      <button class="tile" data-template="shop">
+        <span class="thumb" data-kind="shop"></span>
+        <span class="name">Интернет-магазин</span>
+        <span class="meta">Товары, цены, оформление заказа</span>
+      </button>
+      <button class="tile" data-template="bot">
+        <span class="thumb" data-kind="bot"></span>
+        <span class="name">Телеграм-бот</span>
+        <span class="meta">Что должен делать и что отвечать</span>
+      </button>
+      <button class="tile" data-template="game">
+        <span class="thumb" data-kind="game"></span>
+        <span class="name">Игра «Змейка»</span>
+        <span class="meta">Управление и оформление</span>
+      </button>
+      <button class="tile" data-template="board">
+        <span class="thumb" data-kind="board"></span>
+        <span class="name">Таблица учёта</span>
+        <span class="meta">Что считаем и какие столбцы</span>
+      </button>
+    </div>
+
+    <p class="hint">Нажмите на шаблон — откроется карточка с описанием. Esc или «Назад» закрывают.</p>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="card" id="card">
+    <span class="thumb preview" data-kind="site" id="c-preview"></span>
+    <div class="body">
+      <p class="eyebrow">Шаблон · <span id="c-count"></span></p>
+      <h2 id="c-name"></h2>
+      <p class="lead" id="c-lead"></p>
+      <p class="q-label">Что спрошу</p>
+      <ol class="questions" id="c-questions"></ol>
+    </div>
+    <div class="actions">
+      <button class="btn ghost" data-close>Назад</button>
+      <button class="btn primary" data-start>Начать</button>
+    </div>
+  </div>
+</div>
+
+<div class="badge">Пусто · <b>C — панель снизу</b></div>
+</body>
+</html>

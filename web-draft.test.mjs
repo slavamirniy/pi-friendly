@@ -12,6 +12,7 @@ function sendFixture(api){
   const hints=[];
   const context={
     onboarding:{submitted(){},dictated(){}},
+    billingUI:{failure(){}},
     $:id=>nodes[id],
     state:{active:{id:'chat'},busy:false},
     store:(id,text)=>storage.set(id,text),

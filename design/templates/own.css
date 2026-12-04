@@ -1,0 +1,91 @@
+/* "Own project" affordance next to the templates: different action, same visual system. */
+
+/* A. ghost tile with a dashed preview — same grid cell as the templates */
+.tile.ghost-tile .thumb {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line);
+  display: grid;
+  place-items: center;
+}
+.tile.ghost-tile .thumb svg { width: 22px; height: 22px; stroke: var(--text-2); stroke-width: 1.7; fill: none; }
+.tile.ghost-tile:hover .thumb { background: var(--surface); }
+.tile.ghost-tile .name { color: var(--text); }
+.tile.ghost-tile .meta { color: var(--muted); }
+
+/* B. open-ended tile in the grid, but drawn as a dashed outline with a plus */
+.tile.plus-tile { align-content: start; }
+.tile.plus-tile .thumb {
+  display: grid;
+  place-items: center;
+  background: transparent;
+  box-shadow: none;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+}
+.tile.plus-tile .thumb svg { width: 20px; height: 20px; stroke: var(--text-2); stroke-width: 1.7; fill: none; }
+.tile.plus-tile:hover .thumb { border-color: var(--text-2); background: var(--surface); }
+
+/* C. a separate "разделитель" row under the templates: text button with a plus */
+.own-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 13px 16px;
+  border: 0;
+  border-radius: 13px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.own-row:hover { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.own-row strong { display: block; font-size: 13.5px; font-weight: 500; letter-spacing: -0.15px; }
+.own-row small { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; }
+.own-row .sign {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.own-row .sign svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; }
+
+/* D. split control: two halves, one white one ghost — "шаблон / с нуля" */
+.split-cta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+.split-cta button {
+  display: grid;
+  gap: 3px;
+  justify-items: start;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+  text-align: left;
+}
+.split-cta .on { background: var(--text); color: var(--bg); }
+.split-cta .on:hover { background: #333333; }
+[data-theme="dark"] .split-cta .on:hover { background: #ffffff; color: #171717; }
+.split-cta .off { background: var(--surface); color: var(--text); box-shadow: var(--ring); }
+.split-cta .off:hover { background: var(--surface-raised); }
+.split-cta strong { font-size: 13px; font-weight: 600; letter-spacing: -0.15px; }
+.split-cta small { font-size: 10.5px; opacity: 0.66; }
+
+/* shared: a labelled action bar under the template block */
+.under-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--divider);
+}

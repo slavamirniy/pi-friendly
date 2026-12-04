@@ -23,6 +23,25 @@ test('voice requires a click to record, stops on second click and returns a draf
  h.event({type:'text',id,text:'Привет, мир.'});assert.deepEqual(h.texts,[['Привет, мир.','chat-a']]);
  h.voice.dispose();assert.ok(h.child.killed);
 });
+test('повторное нажатие во время «включаю микрофон» останавливает запись',async()=>{
+ const h=fixture();await h.voice.start();h.event({type:'ready'});
+ h.voice.toggle('chat-a');const id=h.sent.at(-1).id;assert.equal(h.sent.at(-1).type,'start');
+ // Воркер ещё не прислал 'recording': фаза 'starting'. Пользователь жмёт ещё раз.
+ h.voice.toggle('chat-a');
+ assert.equal(h.sent.at(-1).type,'stop','стоп уходит, а не теряется');
+ assert.equal(h.sent.at(-1).id,id);
+ assert.equal(h.voice.state.phase,'transcribing');
+ h.voice.dispose();
+});
+test('запись можно остановить и когда распознавание ещё не началось',async()=>{
+ const h=fixture();await h.voice.start();h.event({type:'ready'});
+ h.voice.toggle('chat-a');const id=h.sent.at(-1).id;
+ h.event({type:'recording',id,seconds:3,level:.2});
+ h.voice.toggle('chat-a');assert.equal(h.sent.at(-1).type,'stop');
+ h.event({type:'recording',id,seconds:4,level:.1});
+ assert.equal(h.voice.state.phase,'transcribing','поздний уровень не возвращает запись');
+ h.voice.dispose();
+});
 test('session change cancels recording and ignores a late transcript',async()=>{
  const h=fixture();await h.voice.start();h.event({type:'ready'});h.voice.toggle('old');const id=h.sent.at(-1).id;
  h.voice.cancel();h.event({type:'text',id,text:'Не вставлять в новый чат'});assert.deepEqual(h.texts,[]);assert.equal(h.sent.at(-1).type,'cancel');h.voice.dispose();

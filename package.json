@@ -13,7 +13,8 @@
     ]
   },
   "scripts": {
-    "test": "node --test *.test.mjs router/*.test.mjs"
+    "test": "node --test *.test.mjs router/*.test.mjs",
+    "install:local": "node install-local.mjs"
   },
   "repository": {
     "type": "git",

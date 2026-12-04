@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проекты · 3 — Выпадашка у кнопки</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .anchor { position: relative; }
+  .menu {
+    position: absolute; left: 50%; top: calc(100% + 10px); transform: translateX(-50%);
+    display: grid; gap: 2px; width: 258px; padding: 6px; border-radius: 12px;
+    background: var(--bg); box-shadow: var(--menu-shadow); text-align: left; z-index: 2;
+  }
+  .menu-row { display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: center; gap: 10px; padding: 6px 9px; border: 0; border-radius: 8px; background: transparent; text-align: left; cursor: pointer; }
+  .menu-row:hover { background: var(--surface); }
+  .menu-row .thumb { width: 34px; aspect-ratio: 3 / 2; border-radius: 5px; }
+  .menu-row strong { display: block; font-size: 12px; font-weight: 500; }
+  .menu-row small { display: block; color: var(--muted); font-size: 10px; }
+  .menu-foot { display: flex; align-items: center; justify-content: space-between; padding: 6px 9px 3px; border-top: 1px solid var(--divider); margin-top: 4px; }
+  .menu-foot span { color: var(--muted); font-size: 10.5px; }
+  .hint { display: flex; align-items: center; gap: 6px; margin-top: 8px; padding: 0 4px; }
+  .hint span { color: var(--muted); font-size: 10.5px; }
+  .holder { display: grid; justify-items: center; gap: 0; }
+</style>
+<script src="thumbs.js"></script>
+</head>
+<body>
+<div class="screen">
+  <div class="holder">
+    <div class="projects-row">
+      <div class="anchor">
+        <button class="create-card">
+          <span class="icon"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+          <strong>Создать проект</strong>
+          <small>Пустая папка для задачи</small>
+        </button>
+
+        <div class="menu">
+          <p class="eyebrow" style="padding: 4px 9px 2px">Или начните с шаблона</p>
+          <button class="menu-row">
+            <span class="thumb" data-kind="site"></span>
+            <span><strong>Сайт с формой заявки</strong><small>Спросит 3 вопроса</small></span>
+          </button>
+          <button class="menu-row">
+            <span class="thumb" data-kind="shop"></span>
+            <span><strong>Интернет-магазин</strong><small>Спросит 4 вопроса</small></span>
+          </button>
+          <button class="menu-row">
+            <span class="thumb" data-kind="bot"></span>
+            <span><strong>Телеграм-бот</strong><small>Спросит 3 вопроса</small></span>
+          </button>
+          <button class="menu-row">
+            <span class="thumb" data-kind="game"></span>
+            <span><strong>Игра «Змейка»</strong><small>Спросит 2 вопроса</small></span>
+          </button>
+          <div class="menu-foot">
+            <span>Шаблон создаст проект сам</span>
+            <button class="quiet">все</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="recent">
+        <p class="eyebrow">Последние</p>
+        <div class="recent-list">
+          <button class="recent-row"><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h4l3 4h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm0 0h9"/></svg><span>Сайт пекарни</span></button>
+          <button class="recent-row"><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h4l3 4h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm0 0h9"/></svg><span>Магазин цветов</span></button>
+          <button class="recent-row"><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h4l3 4h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm0 0h9"/></svg><span>Бот для заявок</span></button>
+        </div>
+        <button class="all">Все проекты →</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+<div class="badge">Проекты · <b>3 — Меню шаблонов под кнопкой создания</b></div>
+</body>
+</html>

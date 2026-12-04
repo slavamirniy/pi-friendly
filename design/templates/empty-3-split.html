@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Пусто · 3 — Список и превью</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .split { display: grid; grid-template-columns: 1fr 300px; gap: 26px; align-items: stretch; margin-top: 30px; text-align: left; }
+  .preview { display: flex; flex-direction: column; gap: 14px; padding: 16px; border-radius: 16px; background: var(--surface); box-shadow: var(--ring); }
+  .preview .thumb { aspect-ratio: 3 / 2; background: var(--bg); }
+  .preview h3 { margin: 2px 0 0; font-size: 14.5px; font-weight: 600; letter-spacing: -0.2px; }
+  .preview p { margin: 0; color: var(--muted); font-size: 11.5px; line-height: 1.5; }
+  .preview .go { display: flex; align-items: center; justify-content: center; gap: 7px; height: 40px; margin-top: auto; border-radius: 10px; background: var(--text); color: var(--bg); font-size: 12.5px; font-weight: 600; }
+  .list { display: grid; gap: 2px; align-content: start; }
+  .list-row { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 12px; padding: 8px 12px; border: 0; border-radius: 10px; background: transparent; text-align: left; cursor: pointer; }
+  .list-row:hover { background: var(--surface); }
+  .list-row.on { background: var(--surface); box-shadow: var(--ring); }
+  .list-row .thumb { width: 44px; aspect-ratio: 3 / 2; border-radius: 6px; }
+  .list-row strong { display: block; font-size: 12.5px; font-weight: 500; }
+  .list-row small { display: block; color: var(--muted); font-size: 10.5px; }
+  .blank-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+</style>
+<script src="thumbs.js"></script>
+</head>
+<body>
+<div class="screen">
+  <div class="wrap">
+    <div class="center">
+      <div class="mark"><img src="../../web/ai-diy.png" alt=""></div>
+      <h1 class="title">Что создаём?</h1>
+      <p class="sub">Шаблон — это готовый бриф. Он спросит главное и сразу начнёт работу.</p>
+    </div>
+
+    <div class="split">
+      <div class="list">
+        <button class="list-row on">
+          <span class="thumb" data-kind="site"></span>
+          <span><strong>Сайт с формой заявки</strong><small>Разделы · тексты · куда присылать заявки</small></span>
+        </button>
+        <button class="list-row">
+          <span class="thumb" data-kind="shop"></span>
+          <span><strong>Интернет-магазин</strong><small>Товары · цены · оформление заказа</small></span>
+        </button>
+        <button class="list-row">
+          <span class="thumb" data-kind="bot"></span>
+          <span><strong>Телеграм-бот</strong><small>Что делает · что отвечает · кто пишет</small></span>
+        </button>
+        <button class="list-row">
+          <span class="thumb" data-kind="game"></span>
+          <span><strong>Игра «Змейка»</strong><small>Управление · оформление</small></span>
+        </button>
+        <button class="list-row">
+          <span class="thumb" data-kind="board"></span>
+          <span><strong>Таблица учёта</strong><small>Что считаем · какие столбцы</small></span>
+        </button>
+
+        <div class="blank-row">
+          <button class="quiet">Пропустить и начать с пустого проекта</button>
+        </div>
+      </div>
+
+      <div class="preview">
+        <span class="thumb" data-kind="site"></span>
+        <h3>Сайт с формой заявки</h3>
+        <p>Спрошу, для кого сайт, какие разделы нужны и куда присылать заявки. Дальше соберу страницы и покажу результат.</p>
+        <span class="go">Начать</span>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="badge">Пусто · <b>3 — Список и большое превью</b></div>
+</body>
+</html>

@@ -1,0 +1,59 @@
+/* Final screen: templates strip with a dashed "new project" square, loud "all templates". */
+
+.tpl-top.six { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.tpl-top .tile .thumb { background: var(--surface); }
+
+/* dashed square, same footprint as a template tile */
+.tile.new-tile .thumb {
+  display: grid;
+  place-items: center;
+  background: transparent;
+  box-shadow: none;
+  border: 1px dashed var(--text);
+  border-radius: 10px;
+  transition: background 140ms ease;
+}
+.tile.new-tile .thumb svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+/* hover darkens just the card, the dashed outline keeps its colour */
+.tile.new-tile:hover .thumb { background: var(--surface-raised); }
+
+/* "all templates" — sits level with the template tiles, last column of the row */
+.tpl-top .more-tpl {
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.tpl-top .more-tpl .box {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 2;
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--ring);
+  transition: background 140ms ease;
+}
+.tpl-top .more-tpl:hover .box { background: var(--surface-raised); }
+.tpl-top .more-tpl .box svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--text-2);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tpl-top .more-tpl .name { font-size: 12.5px; font-weight: 500; line-height: 1.25; letter-spacing: -0.1px; }
+.tpl-top .more-tpl .meta { color: var(--muted); font-size: 10.5px; line-height: 1.25; }

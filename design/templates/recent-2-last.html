@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проекты · 2 — последний крупно</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="cards.css">
+<link rel="stylesheet" href="recent.css">
+<script src="thumbs.js" defer></script>
+<script src="cards.js" defer></script>
+</head>
+<body data-card="sheet" data-autoopen="0">
+<div class="screen">
+<div class="wrap" style="max-width: 468px">
+    <h1 class="title">С чего начнём?</h1>
+
+    <p class="section-label" style="margin-top: 18px">Продолжить</p>
+    <button class="continue">
+      <span class="ic"><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h4l3 4h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm0 0h9"/></svg></span>
+      <span><strong>Сайт пекарни</strong><small>2 чата · вы писали вчера</small></span>
+      <span class="open">Открыть</span>
+    </button>
+
+    <p class="section-label">Другие проекты</p>
+    <div class="proj-list">
+      <button class="proj-row sm">
+        <span class="proj-icon"><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h4l3 4h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm0 0h9"/></svg></span>
+        <span class="proj-copy"><strong>Магазин цветов</strong><small>1 чат · на прошлой неделе</small></span>
+        <svg class="proj-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+      <button class="proj-row sm">
+        <span class="proj-icon"><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h4l3 4h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm0 0h9"/></svg></span>
+        <span class="proj-copy"><strong>Бот для заявок</strong><small>3 чата · 2 августа</small></span>
+        <svg class="proj-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+      <button class="proj-all">Все проекты (4)<span><svg viewBox="0 0 24 24"><path d="M5 12h14M14 7l5 5-5 5"/></svg></span></button>
+    </div>
+
+    <button class="action primary" style="margin-top: 6px"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Создать новый проект</button>
+
+    <p class="section-label">Начать с шаблона</p>
+      <div class="rail4">
+        <button class="tile" data-template="site">
+          <span class="thumb" data-kind="site"></span>
+          <span class="name">Сайт заявок</span>
+          <span class="meta">3 вопроса</span>
+        </button>
+        <button class="tile" data-template="shop">
+          <span class="thumb" data-kind="shop"></span>
+          <span class="name">Магазин</span>
+          <span class="meta">4 вопроса</span>
+        </button>
+        <button class="tile" data-template="bot">
+          <span class="thumb" data-kind="bot"></span>
+          <span class="name">Телеграм-бот</span>
+          <span class="meta">3 вопроса</span>
+        </button>
+        <button class="tile" data-template="game">
+          <span class="thumb" data-kind="game"></span>
+          <span class="name">Игра</span>
+          <span class="meta">2 вопроса</span>
+        </button>
+      </div>
+  </div>
+</div>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="card" id="card">
+    <span class="thumb preview" data-kind="site" id="c-preview"></span>
+    <div class="body">
+      <p class="eyebrow">Шаблон · <span id="c-count"></span></p>
+      <h2 id="c-name"></h2>
+      <p class="lead" id="c-lead"></p>
+      <p class="q-label">Что спрошу</p>
+      <ol class="questions" id="c-questions"></ol>
+    </div>
+    <div class="actions">
+      <button class="btn ghost" data-close>Назад</button>
+      <button class="btn primary" data-start>Начать</button>
+    </div>
+  </div>
+</div>
+
+<div class="badge">Проекты · <b>2 — последний крупно</b></div>
+</body>
+</html>

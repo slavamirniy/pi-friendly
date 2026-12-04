@@ -1,61 +1,98 @@
-// The current turn keeps all of its reasoning. In older turns the model does not need its own
-// earlier deliberation: the newest turns are sent whole, the rest are shortened to their first
-// characters, and the work itself (texts, tool calls) stays untouched on disk and in the chat.
+// Reasoning travels to the model as the provider sent it. Trimming it is off by default: the
+// model keeps its own train of thought between the steps of a turn, and the payload cost is
+// small next to images. When it is enabled (`PI_FRIENDLY_REASONING_TRIM=1`) the decision is
+// made once per message, before its first send, so already sent messages keep arriving byte
+// for byte and the provider's prompt cache stays warm. The cleanup step can also drop reasoning
+// from finished turns, but only when a request grows past its budget.
 
-import { currentTurnStart, shortenHead } from "./turn-history.mjs";
+export const DEFAULT_REASONING_TRIM = false;
+export const DEFAULT_REASONING_KEEP_RECENT = 0;
 
-export const DEFAULT_REASONING_HISTORY_LIMIT = 15;
-export const DEFAULT_REASONING_HEAD_CHARS = 1000;
-export const REASONING_NOTE = "размышление сокращено, остались первые символы";
+export const REASONING_NOTE = "[Размышление этого хода не отправляется повторно.]";
 
-export function reasoningHistoryLimit(prefs) {
-  const env = String(process.env.PI_FRIENDLY_REASONING_HISTORY ?? "").trim();
-  const raw = Number(env !== "" ? env : prefs?.reasoningHistory);
-  if (Number.isInteger(raw) && raw >= 0 && raw <= 200) return raw;
-  return DEFAULT_REASONING_HISTORY_LIMIT;
+const thinkingOf = (message) =>
+  (Array.isArray(message?.content) ? message.content : []).filter((block) => block?.type === "thinking");
+
+const hasThinking = (message) => thinkingOf(message).some((block) => String(block.thinking || "").trim());
+
+function booleanSetting(variable, value, fallback) {
+  const env = String(process.env[variable] ?? "").trim().toLowerCase();
+  if (env === "1" || env === "true" || env === "on") return true;
+  if (env === "0" || env === "false" || env === "off") return false;
+  if (env !== "") return fallback;
+  return typeof value === "boolean" ? value : fallback;
 }
 
-export function reasoningHeadChars(prefs) {
-  const env = String(process.env.PI_FRIENDLY_REASONING_HEAD ?? "").trim();
-  const raw = Number(env !== "" ? env : prefs?.reasoningHeadChars);
-  if (Number.isInteger(raw) && raw >= 100 && raw <= 100_000) return raw;
-  return DEFAULT_REASONING_HEAD_CHARS;
+export function reasoningTrimEnabled(prefs) {
+  return booleanSetting("PI_FRIENDLY_REASONING_TRIM", prefs?.reasoningTrim, DEFAULT_REASONING_TRIM);
 }
 
-const thinkingBlocks = (message) =>
-  Array.isArray(message?.content) ? message.content.filter((block) => block?.type === "thinking") : [];
+export function reasoningKeepRecent(prefs) {
+  const env = String(process.env.PI_FRIENDLY_REASONING_KEEP ?? "").trim();
+  const raw = Number(env !== "" ? env : prefs?.reasoningKeep);
+  if (Number.isInteger(raw) && raw >= 0 && raw <= 50) return raw;
+  return DEFAULT_REASONING_KEEP_RECENT;
+}
 
-const nonEmptyThinking = (message) => thinkingBlocks(message).some((block) => String(block.thinking || "").trim());
-
-// `keep` counts assistant messages with reasoning, newest first, among the turns that are
-// already finished. Returns the original array when nothing changes.
-export function pruneOldReasoning(messages, keep = DEFAULT_REASONING_HISTORY_LIMIT, options = {}) {
+// Drops thinking blocks from the newest `keepRecent`-exempt messages. Returns the original array
+// when nothing changes; the input is never mutated.
+export function pressReasoning(messages, options = {}) {
   if (!Array.isArray(messages)) return messages;
   // Anthropic replays signed thinking blocks verbatim; touching them breaks the request.
   if (options.strictSignatures === true) return messages;
-  const limit = Number.isInteger(keep) && keep >= 0 ? keep : DEFAULT_REASONING_HISTORY_LIMIT;
-  const head = Number.isInteger(options.headChars) && options.headChars > 0 ? options.headChars : DEFAULT_REASONING_HEAD_CHARS;
-  const turnStart = currentTurnStart(messages);
-  const finished = [];
-  messages.forEach((message, index) => {
-    if (index < turnStart && message?.role === "assistant" && nonEmptyThinking(message)) finished.push(index);
-  });
-  const stale = new Set(finished.slice(0, Math.max(0, finished.length - limit)));
-  if (!stale.size) return messages;
+  const keep = Number.isInteger(options.keepRecent) && options.keepRecent >= 0 ? options.keepRecent : DEFAULT_REASONING_KEEP_RECENT;
+
+  let skip = keep;
   let changed = false;
-  const next = messages.map((message, index) => {
-    if (!stale.has(index)) return message;
-    let touched = false;
-    const content = message.content.map((block) => {
-      if (block?.type !== "thinking") return block;
-      const text = String(block.thinking || "");
-      if (Array.from(text).length <= head) return block;
-      touched = true;
-      return { ...block, thinking: shortenHead(text, head, REASONING_NOTE) };
-    });
-    if (!touched) return message;
+  const result = messages.slice();
+
+  for (let index = messages.length - 1; index >= 0; index -= 1) {
+    const message = messages[index];
+    if (message?.role !== "assistant" || !Array.isArray(message.content)) continue;
+    if (!hasThinking(message)) continue;
+    if (skip > 0) {
+      skip -= 1;
+      continue;
+    }
+    const content = [];
+    let dropped = 0;
+    for (const block of message.content) {
+      if (block?.type === "thinking") {
+        dropped += 1;
+        continue;
+      }
+      content.push(block);
+    }
+    if (!dropped) continue;
+    if (content.length === 0) content.push({ type: "text", text: REASONING_NOTE });
+    result[index] = { ...message, content };
     changed = true;
-    return { ...message, content };
-  });
-  return changed ? next : messages;
+  }
+  return changed ? result : messages;
+}
+
+// Cleanup step: drops reasoning from the finished turns, oldest first, until `enough` reports
+// that the request is small enough again. The running turn is never touched.
+export function dropOldReasoning(messages, options = {}) {
+  if (!Array.isArray(messages)) return messages;
+  if (options.strictSignatures === true) return messages;
+  const limit = Number.isInteger(options.limitIndex) ? options.limitIndex : messages.length;
+  const enough = typeof options.enough === "function" ? options.enough : () => false;
+  let changed = false;
+  const result = messages.slice();
+  for (let index = 0; index < messages.length && index < limit; index += 1) {
+    const message = messages[index];
+    if (message?.role !== "assistant" || !Array.isArray(message.content)) continue;
+    if (!hasThinking(message)) continue;
+    if (enough()) break;
+    const content = [];
+    for (const block of message.content) {
+      if (block?.type === "thinking") continue;
+      content.push(block);
+    }
+    if (content.length === 0) content.push({ type: "text", text: REASONING_NOTE });
+    result[index] = { ...message, content };
+    changed = true;
+  }
+  return changed ? result : messages;
 }

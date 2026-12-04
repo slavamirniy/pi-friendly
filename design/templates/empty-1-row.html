@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Пусто · 1 — Ряд плиток</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin-top: 32px; }
+  .foot { margin: 26px auto 0; }
+</style>
+<script src="thumbs.js"></script>
+</head>
+<body>
+<div class="screen">
+  <div class="wrap center">
+    <div class="mark"><img src="../../web/ai-diy.png" alt=""></div>
+    <h1 class="title">Что создаём?</h1>
+    <p class="sub">Выберите готовое — помощник задаст пару вопросов и сразу начнёт. Или возьмите пустой проект.</p>
+
+    <div class="tiles">
+      <button class="tile">
+        <span class="thumb dashed" data-kind="blank"></span>
+        <span class="name">Свой проект</span>
+        <span class="meta">Опишу задачу сам</span>
+      </button>
+      <button class="tile">
+        <span class="thumb" data-kind="site"></span>
+        <span class="name">Сайт с формой заявки</span>
+        <span class="meta">Спросит 3 вопроса</span>
+      </button>
+      <button class="tile">
+        <span class="thumb" data-kind="shop"></span>
+        <span class="name">Интернет-магазин</span>
+        <span class="meta">Спросит 4 вопроса</span>
+      </button>
+      <button class="tile">
+        <span class="thumb" data-kind="bot"></span>
+        <span class="name">Телеграм-бот</span>
+        <span class="meta">Спросит 3 вопроса</span>
+      </button>
+      <button class="tile">
+        <span class="thumb" data-kind="game"></span>
+        <span class="name">Игра «Змейка»</span>
+        <span class="meta">Спросит 2 вопроса</span>
+      </button>
+    </div>
+
+    <button class="quiet foot">У меня уже есть проекты</button>
+  </div>
+</div>
+<div class="badge">Пусто · <b>1 — Ряд плиток</b></div>
+</body>
+</html>
