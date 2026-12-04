@@ -138,9 +138,24 @@ node install-local.mjs --head      # ровно закоммиченный HEAD
 node install-local.mjs --if-changed --quiet   # только если изменилось (для ярлыка)
 ```
 
-Скрипт делает `~/.pi/agent/extensions/pi-friendly` обычной копией репозитория: старую папку он целиком сохраняет в `~/.pi/agent/backups/pi-friendly-<дата>`, а `.updates/`, `bundle.json`, `bundled.ts`, `update.mjs`, `worker.mjs` и `trust.mjs` не переносит. Это важно: установка из инсталлятора `aipipego.com` — управляемая, в её корне лежит встроенная копия 0.14.4, а `index.ts`-загрузчик берёт версию из `.updates/versions/`, поэтому простое копирование `web/*` и `web-server.mjs` поверх ничего не меняет. После `install-local.mjs` версия грузится напрямую из `index.ts`, а автообновление молчит.
+Скрипт делает `~/.pi/agent/extensions/pi-friendly` обычной копией репозитория: старую папку он целиком сохраняет в `~/.pi/agent/backups/pi-friendly-<дата>`, а `.updates/`, `bundle.json`, `bundled.ts`, `update.mjs`, `worker.mjs` и `trust.mjs` не переносит. Это важно: установка из инсталлятора `aipipego.com` — управляемая, в её корне лежит встроенная копия расширения, а `index.ts`-загрузчик берёт версию из `.updates/versions/`, поэтому простое копирование `web/*` и `web-server.mjs` поверх ничего не меняет. После `install-local.mjs` версия грузится напрямую из `index.ts`, а автообновление молчит.
 
-**Переустановка инсталлятором возвращает старую схему.** Любой повторный `irm https://aipipego.com/... | iex` снова раскладывает 0.14.4 плюс загрузчик из `.updates`, и заодно переписывает ярлык `AI DIY`. Поэтому запускать pi лучше через `launch-local.cmd` из репозитория: он перед стартом вызывает `install-local.mjs --if-changed --quiet` (когда всё актуально — это мгновенная проверка хеша, ничего не копируется) и только потом `pi`. Ярлык `AI DIY repo` на рабочем столе ведёт именно туда и инсталлятором не перезаписывается.
+**Переустановка инсталлятором возвращает старую схему.** Любой повторный `irm https://aipipego.com/... | iex` снова раскладывает встроенную копию плюс загрузчик из `.updates`, и заодно переписывает ярлык `AI DIY`. Поэтому запускать pi лучше через `launch-local.cmd` из репозитория: он перед стартом вызывает `install-local.mjs --if-changed --quiet` (когда всё актуально — это мгновенная проверка хеша, ничего не копируется) и только потом `pi`. Ярлык `AI DIY repo` на рабочем столе ведёт именно туда и инсталлятором не перезаписывается.
+
+## Релиз: один источник кода
+
+Код живёт только здесь. Ни установщик `aipipego.com`, ни автообновление своей копии кода не хранят: payload собирается из коммита этого репозитория и подписывается в `slavamirniy/pi-router-extension`.
+
+```sh
+# в чекауте pi-router-extension
+node installer/bundle-friendly.mjs "$HOME/Desktop/Проекты/pi-friendly" [revision]
+git commit -am "Bundle Pi Friendly <version>"; git push
+node installer/pin-payload.mjs <payload SHA>        # перепин $TaskSource/манифеста
+node installer/sign-update.mjs <payload SHA> <sequence>   # PI_UPDATE_SIGNING_KEY_FILE
+node deploy/production/package-installer.mjs OUT <чекаут>  # раскладка для сервера
+```
+
+`installer/pi-friendly/` — генерируемый артефакт, руками не правится. Версия в `package.json` этого репозитория — единственный номер версии Pi Friendly; номер AI DIY (`1.0.x`) живёт в `pi-router-extension`.
 
 Тесты покрывают мышь, размеры окна, поиск, штатное выполнение команд, сторонние slash-подсказки, асинхронные гонки, методы редактора, историю, статусы, светлую/тёмную тему, скрытие reasoning, а также каталог шаблонов: сортировку, склонения, текст брифа и поток «плитка → карточка → вопросы → задача в чате». Smoke-проверка загружает расширение настоящим загрузчиком pi. Проверки не требуют запроса к платной модели.
 
