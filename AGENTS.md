@@ -30,7 +30,7 @@
 ## Разработка
 
 ```sh
-npm test                                  # 41 файл тестов, никаких сетевых вызовов
+npm test                                  # 41 файл тестов, без платных вызовов моделей (сеть замокана)
 pi -e ./index.ts                          # запустить pi с этим расширением
 node smoke.mjs <путь к node_modules/@earendil-works/pi-coding-agent>
 node install-local.mjs --dry-run          # что и откуда будет установлено
