@@ -13,7 +13,7 @@
 | `web-server.mjs` | локальный HTTP/WS-сервер; слушает `127.0.0.1` со случайным портом, отдаёт URL в браузер |
 | `web-rpc.mjs`, `web-messages.mjs`, `web-host.mjs` | RPC между браузером и pi, хост-сессии |
 | `web/` | сам веб-клиент: `app.js`, `app.css`, `index.html`, `brief.js`, `templates.js`, `billing-ui.js`, `work-path.js`, шрифты, звуки |
-| `templates.mjs`, `brief.mjs`, `prompts.mjs`, `prompts/*.md` | каталог шаблонов, бриф перед стартом, тексты промптов |
+| `templates.mjs`, `templates.json`, `brief.mjs`, `prompts.mjs`, `prompts/*.md` | каталог шаблонов, бриф перед стартом, тексты промптов |
 | `friendly-app.mjs` | готовое приложение: открыть в браузере (`open_in_browser`) и положить ярлык на рабочий стол (`create_desktop_shortcut`) |
 | `subagents.mjs`, `subagents/agents/*.md`, `vendor/pi-subagent` | субагенты (scout/planner/worker/reviewer) |
 | `billing.mjs`, `billing-panel.mjs`, `legal.mjs` | баланс, покупка кредитов, юридические тексты |
@@ -44,6 +44,20 @@ node install-local.mjs [--head] [--if-changed] [--quiet]
 - Установка из инсталлятора — «управляемая»: в корне лежит `bundle.json`/`bundled.ts`/`update.mjs`, а `index.ts`-загрузчик берёт версию из `.updates/versions/`. Копировать `web/*` или `web-server.mjs` в такую папку бесполезно — их никто не читает.
 - Повторный прогон установщика (`aipipego.com`) возвращает управляемую схему и перезаписывает ярлык.
 - `~/.pi/agent/git/github.com/slavamirniy/*` — клоны для git-установки, pi их не грузит.
+
+## Шаблоны: правка без релиза
+
+Список шаблонов живёт на сервере: `https://aipipego.com/install/templates.json`
+(файл `/var/www/pi-installer/install/templates.json`, каталог переживает выкладки).
+Там же название, описание для подсказки поля, вопросы с вариантами и, при желании,
+своя инструкция сборки (`prompt`). Порядок источников в `templates.mjs`: роутер
+(`GET /router/templates`, пока на бою 404) → наш `templates.json` → кеш
+`~/.pi/agent/templates-cache.json` → встроенный список.
+
+Менять шаблоны нужно так: правим `templates.json` в репозитории (история правок),
+заливаем файл на сервер — и у всех новые шаблоны после перезапуска pi. Выпускать
+новую версию расширения для этого не нужно. Если у шаблона есть вопросы с
+вариантами, модель для брифа не вызывается вообще.
 
 ## Как выпускается обновление для всех
 

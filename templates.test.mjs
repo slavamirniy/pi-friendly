@@ -357,6 +357,58 @@ test('при недоступном сервере используется со
   }
 });
 
+test('если роутер не отдаёт шаблоны, список берётся с нашего сервера', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'pf-templates-'));
+  try {
+    const calls = [];
+    const fetcher = async (url) => {
+      calls.push(url);
+      // Роутер: раздела ещё нет. Наш статический файл: шаблон с вариантами.
+      if (url.includes('/router/templates')) return { ok: false, status: 404, headers: new Map(), json: async () => ({}) };
+      return {
+        ok: true,
+        status: 200,
+        headers: new Map([['etag', '"static-1"']]),
+        json: async () => ({
+          version: 'test',
+          templates: [
+            {
+              id: 'crm',
+              name: 'CRM-система',
+              description: 'CRM для учёта клиентов',
+              placeholder: 'Например: CRM для СТО',
+              kind: 'board',
+              icon: 'agents',
+              popular: true,
+              interview: true,
+              questions: [
+                { id: 'objects', text: 'Что ведёте?', type: 'multi', options: ['клиенты', 'заявки', 'задачи'] },
+                { id: 'opening', text: 'Что показывать?', type: 'single', options: ['цифры', 'список'] },
+              ],
+            },
+          ],
+        }),
+      };
+    };
+    const list = await loadTemplates({ ...connection, cacheFile: join(dir, 'cache.json'), fetcher, force: true });
+    assert.ok(calls.some((url) => url.endsWith('/templates.json')), 'сходили за статическим списком');
+    assert.deepEqual(list.map(t => t.id), ['crm']);
+    assert.equal(templatesSource(), 'server');
+    assert.equal(templatesSupported(), true);
+    // Описание и подсказка поля приезжают с сервера, а не из кода клиента.
+    assert.equal(list[0].description, 'CRM для учёта клиентов');
+    assert.equal(list[0].placeholder, 'Например: CRM для СТО');
+    // Вопросы с вариантами ответа тоже с сервера.
+    assert.equal(list[0].questions.length, 2);
+    assert.equal(list[0].questions[0].type, 'multi');
+    assert.deepEqual(list[0].questions[0].options, ['клиенты', 'заявки', 'задачи']);
+    // Инструкция сборки не пришла с сервером — берём свою.
+    assert.ok(list[0].prompt.length > 1000);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
 test('404 от сервера — это отсутствие раздела, а не сбой загрузки', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'pf-templates-'));
   try {
@@ -422,9 +474,12 @@ test('нормализация отбрасывает испорченные з�
     { id: 'no-prompt', name: 'y' },
     serverTemplate('unknown-kind', { kind: 'spaceship', questions: [{ text: 'Без id' }] }),
   ]);
-  assert.deepEqual(list.map(t => t.id), ['crm', 'unknown-kind']);
-  assert.equal(list[1].kind, 'board', 'неизвестное превью заменяется безопасным');
-  assert.equal(list[1].questions[0].id, 'q1', 'вопросу без id присваивается номер');
+  // Шаблон без инструкции больше не отбрасывается: серверный список может
+  // нести только название и вопросы, а инструкция остаётся в расширении.
+  assert.deepEqual(list.map(t => t.id), ['crm', 'no-prompt', 'unknown-kind']);
+  assert.ok(list[1].prompt.length > 1000, 'взята инструкция сборки из расширения');
+  assert.equal(list[2].kind, 'board', 'неизвестное превью заменяется безопасным');
+  assert.equal(list[2].questions[0].id, 'q1', 'вопросу без id присваивается номер');
   assert.throws(() => normalizeRemoteTemplates({ templates: [] }), /некорректный список/);
 });
 

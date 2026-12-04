@@ -310,11 +310,48 @@ test('бриф начинается с описания задачи и без �
   assert.equal(started.length, 0);
 });
 
-test('описание подставлено примером: старт — одним нажатием без набора текста', async () => {
+test('вопросы и пример описания приходят из шаблона: модель для брифа не нужна', async () => {
+  const template = {
+    id: 'crm',
+    name: 'CRM-система',
+    prompt: 'ИНСТРУКЦИЯ',
+    description: 'CRM для учёта клиентов: заявки и сделки',
+    placeholder: 'Например: CRM для СТО',
+    interview: true,
+    questions: [
+      { id: 'objects', text: 'Что ведёте?', type: 'multi', options: ['клиенты', 'заявки', 'задачи'], allowOther: true },
+      { id: 'opening', text: 'Что показывать сразу?', type: 'single', options: ['цифры', 'список'] },
+    ],
+  };
+  const { flow, nodes, calls, started } = interviewFixture({ prompt: () => ({ text: 'ГОТОВЫЙ ТЕКСТ' }) });
+  flow.open(template);
+  // Пример описания — подсказка поля, а не заранее вписанный текст.
+  assert.equal(nodes.get('interview-description').value, '');
+  assert.equal(nodes.get('interview-description').placeholder, 'Например: CRM для СТО');
+  // Пустое поле + «Дальше» = работаем по примеру из шаблона.
+  await flow.next();
+  assert.equal(calls.filter((call) => call.action === 'brief').length, 0, 'модель для вопросов не звали');
+  assert.equal(flow.phase, 'questions');
+  assert.match(nodes.get('interview-step').textContent, /Вопрос 1 из 2/);
+  const first = nodes.get('interview-body').children[0];
+  assert.equal(first.children[0].textContent, 'Что ведёте?');
+  assert.equal(first.children[1].children[0].children[0].type, 'checkbox');
+  // Ответы уходят в работу как обычно, с описанием из подсказки.
+  flow.setValue('objects', ['клиенты']);
+  flow.stepForward();
+  flow.setValue('opening', 'цифры');
+  await flow.stepForward();
+  assert.equal(started.length, 1);
+  assert.match(started[0].prompt, /ГОТОВЫЙ ТЕКСТ/);
+});
+
+test('пример описания — подсказка в поле, старт всё равно одним нажатием', async () => {
   const { flow, nodes, calls } = interviewFixture();
   flow.open({ id: 'crm', name: 'CRM-система', prompt: 'ИНСТРУКЦИЯ', description: 'CRM для учёта клиентов и сделок' });
-  assert.equal(nodes.get('interview-description').value, 'CRM для учёта клиентов и сделок');
+  // Поле пустое: текст не выглядит как уже написанный пользователем.
+  assert.equal(nodes.get('interview-description').value, '');
   await flow.next();
+  // Но если ничего не вводить, описание берётся из шаблона.
   assert.equal(calls[0].action, 'brief');
   assert.equal(calls[0].data.description, 'CRM для учёта клиентов и сделок');
   assert.equal(nodes.get('interview-next').textContent, 'Дальше');
