@@ -313,7 +313,7 @@ test('описание подставлено примером: старт — �
   assert.equal(nodes.get('interview-next').textContent, 'Дальше');
 });
 
-test('весь блок вопросов на одном экране: радиокнопки и галочки', async () => {
+test('вопросы идут по одному: радиокнопки, потом галочки, без листания вниз', async () => {
   const { flow, nodes } = interviewFixture({
     plan: () => ({
       status: 'questions',
@@ -328,19 +328,48 @@ test('весь блок вопросов на одном экране: ради�
   await flow.next();
   assert.equal(flow.phase, 'questions');
   assert.match(nodes.get('interview-note').textContent, /уточню детали/);
-  // Оба вопроса сразу: не нужно нажимать «Следующий» между ними.
-  const wrap = nodes.get('interview-body').children[0];
-  assert.equal(wrap.children.length, 2);
-  const first = wrap.children[0];
+  // В теле — ровно один вопрос, а не весь блок.
+  const first = nodes.get('interview-body').children[0];
   assert.equal(first.children[0].textContent, 'Кто пользуется?');
+  assert.match(nodes.get('interview-step').textContent, /Вопрос 1 из 2/);
+  assert.equal(nodes.get('interview-next').textContent, 'Дальше');
   const options = first.children[1].children;
   assert.ok(options.length >= 3, 'два варианта и поле «другое»');
   assert.equal(options[0].children[0].type, 'radio');
-  const second = wrap.children[1];
+
+  // Переход к следующему вопросу — по кнопке, тоже по одному.
+  flow.setValue('who', 'мастера');
+  flow.stepForward();
+  const second = nodes.get('interview-body').children[0];
   assert.equal(second.children[0].textContent, 'С чем работаете?');
   assert.equal(second.children[1].children[0].children[0].type, 'checkbox');
-  assert.match(nodes.get('interview-step').textContent, /Вопросов: 2/);
+  assert.match(nodes.get('interview-step').textContent, /Вопрос 2 из 2/);
   assert.equal(nodes.get('interview-next').textContent, 'Начать работу');
+  assert.equal(flow.cursor, 1);
+});
+
+test('назад возвращает к предыдущему вопросу, с первого — к описанию', async () => {
+  const { flow, nodes } = interviewFixture({
+    plan: () => ({
+      status: 'questions',
+      questions: [
+        { id: 'a', text: 'Первый?', type: 'single', options: ['да', 'нет'] },
+        { id: 'b', text: 'Второй?', type: 'text' },
+      ],
+    }),
+  });
+  nodes.get('interview-description').value = 'CRM';
+  await flow.next();
+  assert.equal(nodes.get('interview-back').textContent, 'Изменить описание');
+  flow.stepForward();
+  assert.equal(nodes.get('interview-back').textContent, 'Назад');
+  flow.back();
+  assert.equal(flow.phase, 'questions');
+  assert.equal(flow.cursor, 0);
+  assert.match(nodes.get('interview-step').textContent, /Вопрос 1 из 2/);
+  flow.back();
+  assert.equal(flow.phase, 'describe');
+  assert.deepEqual(flow.answers, []);
 });
 
 test('ответы сразу уходят в работу: экрана подтверждения больше нет', async () => {
