@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import { startWebServer } from './web-server.mjs';
-import { createOnboarding, voiceIsAvailable } from './web/onboarding.js';
+import { COACH_GAP, COACH_MARGIN, coachPlacement, createOnboarding, voiceIsAvailable } from './web/onboarding.js';
 
 function fixture() {
   let now = 0, sequence = 0;
@@ -41,6 +41,50 @@ function fixture() {
   update({});
   return { coach, update, ids, visible, advance, Node, body, frames, wrap, schedule, cancel };
 }
+
+const box = (left, top, width, height) => ({ left, top, width, height, right: left + width, bottom: top + height });
+
+test('подсказка встаёт сбоку от элемента, если рядом есть место', () => {
+  const place = coachPlacement(box(300, 400, 300, 44), { width: 224, height: 50 }, { width: 1400, height: 900 }, 'right');
+  assert.equal(place.side, 'right');
+  assert.equal(place.left, 300 + 300 + COACH_GAP);
+  assert.ok(place.top + 50 <= 900 - COACH_MARGIN);
+  assert.ok(place.anchor >= 16 && place.anchor <= 224 - 16, 'стрелка смотрит в элемент');
+});
+
+test('в форме подсказка не встаёт на соседнюю кнопку: сбоку нет места — её нет', () => {
+  // Узкое окно: справа 224 пикселя не помещаются, а снизу сразу кнопка
+  // «Создать проект». Подсказку лучше не показывать, чем наложить на кнопку.
+  const target = box(100, 300, 580, 44);
+  const place = coachPlacement(target, { width: 224, height: 50 }, { width: 780, height: 820 }, 'right');
+  assert.equal(place, null);
+});
+
+test('у поля ввода сообщения подсказка считается от всего блока и встаёт над ним', () => {
+  const composer = box(60, 700, 900, 120);
+  const draft = box(80, 720, 860, 60);
+  const place = coachPlacement(draft, { width: 224, height: 50 }, { width: 1024, height: 900 }, 'above', composer, true);
+  assert.equal(place.side, 'above');
+  assert.equal(place.top, composer.top - COACH_GAP - 50);
+  assert.ok(place.top + 50 <= composer.top, 'подсказка не залезает на поле');
+});
+
+test('подсказка не накрывает сам элемент ни при какой ширине окна', () => {
+  const target = box(100, 300, 580, 44);
+  for (let width = 320; width <= 1600; width += 20) {
+    const place = coachPlacement(target, { width: 224, height: 50 }, { width, height: 820 }, 'right', null, true);
+    if (!place) continue;
+    const before = { left: place.left, right: place.left + 224, top: place.top, bottom: place.top + 50 };
+    const overlaps = before.left < target.right && before.right > target.left && before.top < target.bottom && before.bottom > target.top;
+    assert.equal(overlaps, false, `подсказка накрыла поле при ширине ${width}`);
+    assert.ok(before.left >= COACH_MARGIN && before.right <= width - COACH_MARGIN, `вылезла за экран при ${width}`);
+  }
+});
+
+test('если места нет совсем, подсказка не показывается', () => {
+  const place = coachPlacement(box(10, 10, 600, 600), { width: 224, height: 50 }, { width: 640, height: 640 }, 'right');
+  assert.equal(place, null);
+});
 
 test('project hint changes two seconds after the first character, then tracks the real request', () => {
   const f = fixture(); f.update({ page: 'create' });
