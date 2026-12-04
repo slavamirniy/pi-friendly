@@ -6,7 +6,7 @@
 
 | Путь | Роль |
 |---|---|
-| `index.ts` | точка входа расширения: регистрирует инструменты (`generate_image`), хост-мост, запускает веб-сервер, историю, лимиты |
+| `index.ts` | точка входа расширения: регистрирует инструменты (`generate_image`, `open_app`), хост-мост, запускает веб-сервер, историю, лимиты |
 | `friendly.mjs` | основная обвязка TUI: меню, статусы, команды, темы |
 | `menu.mjs`, `surface.mjs`, `selection.mjs`, `hover.mjs`, `mouse.mjs`, `buttons.mjs` | отрисовка и ввод в терминале |
 | `projects.mjs`, `project-form.mjs`, `folder-picker.mjs` | проекты и чаты: `~/.pi/agent/friendly-projects.jsonl` |
@@ -14,6 +14,7 @@
 | `web-rpc.mjs`, `web-messages.mjs`, `web-host.mjs` | RPC между браузером и pi, хост-сессии |
 | `web/` | сам веб-клиент: `app.js`, `app.css`, `index.html`, `brief.js`, `templates.js`, `billing-ui.js`, `work-path.js`, шрифты, звуки |
 | `templates.mjs`, `brief.mjs`, `prompts.mjs`, `prompts/*.md` | каталог шаблонов, бриф перед стартом, тексты промптов |
+| `friendly-app.mjs` | готовое приложение: открыть в браузере и положить ярлык на рабочий стол (инструмент `open_app`) |
 | `subagents.mjs`, `subagents/agents/*.md`, `vendor/pi-subagent` | субагенты (scout/planner/worker/reviewer) |
 | `billing.mjs`, `billing-panel.mjs`, `legal.mjs` | баланс, покупка кредитов, юридические тексты |
 | `router/` | встроенный роутер (`index.ts`, `models.mjs`, `progress.mjs`, `safety.mjs`) |
@@ -60,5 +61,6 @@ node install-local.mjs [--head] [--if-changed] [--quiet]
 - Не коммитить секреты: ключ подписи выпусков, токены, пароли сервера.
 - Не редактировать сгенерированное: `installer/pi-friendly/` в репозитории релизов, `.updates/` в установке.
 - Версия Pi Friendly — только `package.json` этого репозитория. Номер AI DIY (`1.0.x`) — в репозитории релизов.
-- Любая правка UI проверяется `npm test` плюс запуск `pi -e ./index.ts`; тесты не заменяют живой запуск.
+- Любая правка UI проверяется `npm test` плюс запуск `pi -e ./index.ts`; тесты не заменяют живой запуск. Форму брифа можно смотреть без моделей: `node web-preview.mjs` (в нём есть заглушка вопросов).
+- Промпты `prompts/*.md` — часть продукта: они влияют на время сборки и на расход токенов. Длинная инструкция и требование печатать HTML в чат прямо увеличивают счёт, а не «повышают качество».
 - После выкладки открывать новый URL веб-интерфейса, старую вкладку не переиспользовать: серверные модули кешируются.

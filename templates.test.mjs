@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { templates, publicTemplates, sortTemplates, loadTemplates, findTemplate, normalizeRemoteTemplates, routerEndpoint, templatesSource, templatesSupported } from './templates.mjs';
 import { questionsLabel, plural, splitTemplates, buildBriefPrompt, createTemplateFlow } from './web/templates.js';
 
-test('встроенный набор: один шаблон-интервью с полной инструкцией', () => {
+test('встроенный набор: один шаблон-интервью с компактной инструкцией', () => {
   assert.equal(templates.length, 1, 'пока единственный шаблон');
   const [item] = templates;
   assert.equal(item.id, 'crm');
@@ -15,11 +15,15 @@ test('встроенный набор: один шаблон-интервью с
   assert.ok(item.name.trim().length > 2);
   assert.ok(item.lead.trim().length > 10);
   assert.ok(item.hint.trim().length > 3);
-  // В шаблоне лежит ваша инструкция разработчику целиком, а не заглушка.
-  assert.ok(item.prompt.length > 40000, 'инструкция не обрезана');
+  // Инструкция — это реальный файл, но короткий: длинный промпт дороже и медленнее.
+  assert.ok(item.prompt.length > 3000, 'инструкция не обрезана');
+  assert.ok(item.prompt.length < 12000, 'инструкция остаётся компактной');
   assert.match(item.prompt, /# Роль/);
+  assert.match(item.prompt, /# Порядок работы/);
+  // Готовое приложение открывается само, а не остаётся текстом в чате.
+  assert.match(item.prompt, /open_app/);
   // Итоговая команда добавляется уже при сборке задачи (buildBuildPrompt).
-  assert.match(item.prompt, /senior product designer/i);
+  assert.match(item.description, /CRM/i);
 });
 
 test('каждый непустой набор вопросов остаётся валидным', () => {
@@ -257,7 +261,7 @@ test('карточка шаблона-интервью не обещает го�
   assert.equal(nodes.get('tpl-card-name').textContent, 'CRM-система');
   assert.match(nodes.get('tpl-card-count').textContent, /Вопросы подберу/);
   assert.equal(nodes.get('tpl-card-questions').children.length, 0);
-  assert.equal(nodes.get('tpl-card-start').textContent, 'Описать задачу');
+  assert.equal(nodes.get('tpl-card-start').textContent, 'Начать');
   flow.closeCard();
   assert.equal(nodes.get('template-card').classes.has('is-open'), false);
 });
