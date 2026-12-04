@@ -21,7 +21,8 @@ test('встроенный набор: один шаблон-интервью с
   assert.match(item.prompt, /# Роль/);
   assert.match(item.prompt, /# Порядок работы/);
   // Готовое приложение открывается само, а не остаётся текстом в чате.
-  assert.match(item.prompt, /open_app/);
+  assert.match(item.prompt, /open_in_browser/);
+  assert.match(item.prompt, /create_desktop_shortcut/);
   // Итоговая команда добавляется уже при сборке задачи (buildBuildPrompt).
   assert.match(item.description, /CRM/i);
 });

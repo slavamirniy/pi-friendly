@@ -12,7 +12,8 @@ import {
   openCommand,
   openFile,
   openSucceeded,
-  publishApp,
+  createShortcut,
+  openAppFile,
   resolveAppFile,
   shortcutFile,
 } from './friendly-app.mjs';
@@ -96,41 +97,33 @@ test('открывается только существующая HTML-стра
   await assert.rejects(() => resolveAppFile('', { cwd: dir }), /Не указан/);
 });
 
-test('приложение открывается и ярлык появляется на рабочем столе', async () => {
+test('открытие в браузере и ярлык — две отдельные операции', async () => {
   const dir = await scratch();
   const home = await scratch();
   await mkdir(join(home, 'Desktop'), { recursive: true });
   await writeFile(join(dir, 'app.html'), '<h1>CRM</h1>');
   const { launch, calls } = fakeLaunch(0);
 
-  const result = await publishApp({
-    file: 'app.html',
-    name: 'Моя CRM',
-    cwd: dir,
-    platform: 'linux',
-    home,
-    env: {},
-    launch,
-  });
-
-  assert.equal(result.opened, true);
+  // Только открытие: ярлык не создаётся.
+  const opened = await openAppFile({ file: 'app.html', cwd: dir, platform: 'linux', launch });
+  assert.equal(opened.opened, true);
   assert.equal(calls.length, 1);
-  assert.equal(calls[0].command, 'xdg-open');
-  assert.equal(calls[0].args[0], result.path);
-  const files = await readdir(join(home, 'Desktop'));
-  assert.deepEqual(files, ['Моя CRM.desktop']);
+  assert.deepEqual(await readdir(join(home, 'Desktop')), []);
+
+  // Только ярлык: браузер не трогаем.
+  const shortcut = await createShortcut({ file: 'app.html', name: 'Моя CRM', cwd: dir, platform: 'linux', home, env: {} });
+  assert.deepEqual(await readdir(join(home, 'Desktop')), ['Моя CRM.desktop']);
+  assert.equal(calls.length, 1, 'ярлык не открывает браузер');
   const content = await readFile(join(home, 'Desktop', 'Моя CRM.desktop'), 'utf8');
-  assert.ok(content.includes(result.url));
-  assert.match(result.message, /открыто в браузере/);
-  assert.match(result.message, /ярлык/i);
+  assert.ok(content.includes('file:///'), 'ярлык ведёт на файл');
+  assert.ok(content.includes('Моя CRM'), 'в ярлыке есть название');
 });
 
 test('рабочий стол создаётся, если его ещё нет', async () => {
   const dir = await scratch();
   const home = await scratch();
   await writeFile(join(dir, 'app.html'), '<h1>ok</h1>');
-  const { launch } = fakeLaunch(0);
-  const result = await publishApp({ file: join(dir, 'app.html'), cwd: dir, platform: 'linux', home, env: {}, launch });
+  const result = await createShortcut({ file: join(dir, 'app.html'), cwd: dir, platform: 'linux', home, env: {} });
   const info = await stat(join(home, 'Desktop'));
   assert.ok(info.isDirectory());
   assert.ok(result.shortcut);
@@ -141,44 +134,18 @@ test('ярлык перезаписывается, а не дублируетс�
   const home = await scratch();
   await mkdir(join(home, 'Desktop'), { recursive: true });
   await writeFile(join(dir, 'app.html'), '<h1>ok</h1>');
-  const { launch } = fakeLaunch(0);
   for (let i = 0; i < 3; i += 1)
-    await publishApp({ file: 'app.html', name: 'CRM', cwd: dir, platform: 'linux', home, env: {}, launch });
+    await createShortcut({ file: 'app.html', name: 'CRM', cwd: dir, platform: 'linux', home, env: {} });
   assert.deepEqual(await readdir(join(home, 'Desktop')), ['CRM.desktop']);
 });
 
-test('браузер не открылся — честно говорим об этом, ярлык остаётся', async () => {
+test('браузер не открылся — это видно по результату, а не спрятано', async () => {
   const dir = await scratch();
-  const home = await scratch();
-  await mkdir(join(home, 'Desktop'), { recursive: true });
   await writeFile(join(dir, 'app.html'), '<h1>ok</h1>');
   const { launch } = fakeLaunch(2);
-  const result = await publishApp({ file: 'app.html', cwd: dir, platform: 'linux', home, env: {}, launch });
+  const result = await openAppFile({ file: 'app.html', cwd: dir, platform: 'linux', launch });
   assert.equal(result.opened, false);
-  assert.ok(result.shortcut, 'ярлык всё равно положили');
-  assert.match(result.message, /открыть не удалось/);
-});
-
-test('сбой ярлыка не мешает открыть приложение', async () => {
-  const dir = await scratch();
-  const home = await scratch();
-  await mkdir(join(home, 'Desktop'), { recursive: true });
-  await writeFile(join(dir, 'app.html'), '<h1>ok</h1>');
-  const { launch } = fakeLaunch(0);
-  const result = await publishApp({
-    file: 'app.html',
-    cwd: dir,
-    platform: 'linux',
-    home,
-    env: {},
-    launch,
-    write: async () => {
-      throw new Error('нет прав');
-    },
-  });
-  assert.equal(result.opened, true);
-  assert.equal(result.shortcut, null);
-  assert.match(result.message, /нет прав/);
+  assert.ok(result.error);
 });
 
 test('openFile сообщает об ошибке запуска, а не падает', async () => {

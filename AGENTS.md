@@ -6,7 +6,7 @@
 
 | Путь | Роль |
 |---|---|
-| `index.ts` | точка входа расширения: регистрирует инструменты (`generate_image`, `open_app`), хост-мост, запускает веб-сервер, историю, лимиты |
+| `index.ts` | точка входа расширения: регистрирует инструменты (`generate_image`, `open_in_browser`, `create_desktop_shortcut`), хост-мост, запускает веб-сервер, историю, лимиты |
 | `friendly.mjs` | основная обвязка TUI: меню, статусы, команды, темы |
 | `menu.mjs`, `surface.mjs`, `selection.mjs`, `hover.mjs`, `mouse.mjs`, `buttons.mjs` | отрисовка и ввод в терминале |
 | `projects.mjs`, `project-form.mjs`, `folder-picker.mjs` | проекты и чаты: `~/.pi/agent/friendly-projects.jsonl` |
@@ -14,7 +14,7 @@
 | `web-rpc.mjs`, `web-messages.mjs`, `web-host.mjs` | RPC между браузером и pi, хост-сессии |
 | `web/` | сам веб-клиент: `app.js`, `app.css`, `index.html`, `brief.js`, `templates.js`, `billing-ui.js`, `work-path.js`, шрифты, звуки |
 | `templates.mjs`, `brief.mjs`, `prompts.mjs`, `prompts/*.md` | каталог шаблонов, бриф перед стартом, тексты промптов |
-| `friendly-app.mjs` | готовое приложение: открыть в браузере и положить ярлык на рабочий стол (инструмент `open_app`) |
+| `friendly-app.mjs` | готовое приложение: открыть в браузере (`open_in_browser`) и положить ярлык на рабочий стол (`create_desktop_shortcut`) |
 | `subagents.mjs`, `subagents/agents/*.md`, `vendor/pi-subagent` | субагенты (scout/planner/worker/reviewer) |
 | `billing.mjs`, `billing-panel.mjs`, `legal.mjs` | баланс, покупка кредитов, юридические тексты |
 | `router/` | встроенный роутер (`index.ts`, `models.mjs`, `progress.mjs`, `safety.mjs`) |

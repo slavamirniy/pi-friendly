@@ -37,7 +37,8 @@ test('в промптах нет чужих дизайн-гайдов и тех�
   assert.ok(!/Feature-Sliced/.test(builder), 'архитектурный жаргон убран');
   // В чате нужны простые слова: промпт прямо запрещает термины.
   assert.match(builder, /Запрещённые слова в чате/);
-  assert.match(builder, /open_app/);
+  assert.match(builder, /open_in_browser/);
+  assert.match(builder, /create_desktop_shortcut/);
   assert.match(builder, /рабочий стол/);
   // Приложение пишется в файл, а не печатается в чат.
   assert.match(builder, /никогда не печатаешь HTML/);
